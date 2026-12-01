@@ -414,6 +414,16 @@
       "bestPace": "Best pace: {pace} /{unit}",
       "on": "{record} · {date}",
       "link": "See your progress"
+    },
+    "offlineStart": {
+      "cardTitle": "Today: {session}",
+      "cardBody": "This page was saved on an earlier day. You can start today’s session on this device: it will sync as soon as you’re back online.",
+      "start": "Start workout",
+      "resume": "Resume workout",
+      "tooEarly": "This session can be started on its day.",
+      "windowClosed": "This session can no longer be logged.",
+      "needsConnection": "Reopening a saved workout needs a connection.",
+      "refused": "This session can’t be started now."
     }
   },
   "Programme": {
@@ -726,6 +736,12 @@
       "keptUnlinked": "This workout is saved, but it doesn’t count for its day: that day was already logged on another device.",
       "notApplied": "Some changes couldn’t be applied, for example because they were made on another device first.",
       "toToday": "Back to Today"
+    },
+    "device": {
+      "loading": "Opening the workout…",
+      "notOnDeviceTitle": "This workout isn’t on this device",
+      "notOnDeviceBody": "It wasn’t started on this device, or it has already synced. Open it from Today once you’re online.",
+      "toToday": "Go to Today"
     }
   },
   "NotFound": {

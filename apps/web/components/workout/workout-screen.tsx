@@ -26,10 +26,10 @@ import { type LoggedSetValue, type LogSetAction, useSetLogging } from '@/lib/hoo
 import { useSkippedExercises } from '@/lib/hooks/use-skipped-exercises';
 import { useWakeLock } from '@/lib/hooks/use-wake-lock';
 import { type PauseAction, useWorkoutPause } from '@/lib/hooks/use-workout-pause';
-import type { ExerciseMedia } from '@/lib/media/resolve';
 import type { OutboxStatus } from '@/lib/offline/outbox';
 import type { SyncResult } from '@/lib/offline/protocol';
 import { toLoggedSets } from '@/lib/workout/logged-sets';
+import type { WorkoutScreenExercise } from '@/lib/workout/screen-exercise-type';
 import { ExerciseListSheet } from './exercise-list-sheet';
 import { ExerciseStep } from './exercise-step';
 import { type FinishAction, type FinishResult, FinishSummary } from './finish-summary';
@@ -47,15 +47,7 @@ import { noticeKey, WorkoutSaved } from './workout-saved';
 // kept on this device (D49). Through the outbox (P4-05, D89), writes are kept on the device first: the indicator says
 // where they are, and a finish still waiting on the device, or kept apart by the server (D90, D104), is said so.
 
-export interface WorkoutScreenExercise {
-  name: string;
-  media: ExerciseMedia;
-  cues: string[];
-  prescription: Prescription;
-  /** D40: what this exercise can be replaced with, and the one in use (D44). */
-  substitutes?: readonly { id: string; name: string; media: ExerciseMedia; cues: string[] }[];
-  activeSubstituteId?: string | null;
-}
+export type { WorkoutScreenExercise };
 
 export type { LoggedSetValue, LogSetAction };
 

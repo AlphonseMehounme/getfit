@@ -18,6 +18,7 @@ import {
   mondayOf,
   parseSnapshot,
   type PrescriptionSnapshot,
+  type ProgrammeDay,
   resolveSession,
   type StartCheck,
   type UnitSystem,
@@ -42,6 +43,7 @@ import {
   findRequiredEquipment,
   findSubstituteOptions,
   type SubstituteOption,
+  type TemplateContent,
 } from '@/server/repositories/programme';
 import { findProfileSettings, findUserEquipment } from '@/server/repositories/profiles';
 import {
@@ -58,7 +60,7 @@ import {
   type WorkoutSetRecord,
 } from '@/server/repositories/workout';
 import { getCurrentUser } from './auth';
-import { loadSchedule } from './schedule';
+import { loadSchedule, type ScheduleContext } from './schedule';
 
 // PRD §6.5 write path. Every rule comes from the domain: when a session can start (D14, D23,
 // D32), what it prescribes (BR-25 snapshot), which sets count and what it can be saved as (BR-14, BR-16, D31).
@@ -80,6 +82,23 @@ export type StartSessionResult =
 
 type StartError = Extract<StartSessionResult, { ok: false }>['error'];
 
+/**
+ * BR-25: what a session started for this programme day prescribes, after the deload (BR-17) and accepted changes
+ * (BR-19). The server start and the device's start kit (P4-05b, D90) both use it, so they agree.
+ */
+export function daySnapshot(context: ScheduleContext, day: ProgrammeDay): PrescriptionSnapshot {
+  const { programme, prescriptionOverrides } = context;
+  const template = programme.templates.get(day.template.id)!;
+  const week = programme.weeks.get(day.weekNumber)!.week;
+  return buildSnapshot({
+    programmeId: programme.id,
+    programmeVersion: programme.version,
+    sessionTemplateId: template.ref.id,
+    week,
+    prescriptions: resolveSession(template.exercises, week, prescriptionOverrides),
+  });
+}
+
 /** What a start needs, worked out from the schedule (D14, D23, D26). Shared with the device start (P4-04b, D90). */
 export async function prepareStart(client: DbClient, input: unknown, clock: Clock) {
   const parsed = startSessionSchema.safeParse(input);
@@ -88,7 +107,7 @@ export async function prepareStart(client: DbClient, input: unknown, clock: Cloc
 
   const context = await loadSchedule(client, clock);
   if (typeof context === 'string') return { ok: false as const, error: context as StartError };
-  const { programme, enrolment, scheduleInput, prescriptionOverrides, now } = context;
+  const { programme, enrolment, scheduleInput, now } = context;
   const retried = await findSession(client, sessionId);
   // D21: a retry must name the same day; any other use of this ID is refused.
   if (retried && retried.programmeDayId !== programmeDayId) {
@@ -112,7 +131,6 @@ export async function prepareStart(client: DbClient, input: unknown, clock: Cloc
     .find((s) => s.programmeDayId === day.id)!;
 
   const template = programme.templates.get(day.template.id)!;
-  const week = programme.weeks.get(day.weekNumber)!.week;
   /** A new session for this day: linked to it, or unlinked when the schedule refused it (D90). */
   const newSession = (linked: boolean): NewWorkoutSession => ({
     id: sessionId,
@@ -121,13 +139,7 @@ export async function prepareStart(client: DbClient, input: unknown, clock: Cloc
     programmeDayId: linked ? day.id : null,
     scheduledDate: linked ? date : null,
     sessionTemplateId: template.ref.id,
-    snapshot: buildSnapshot({
-      programmeId: programme.id,
-      programmeVersion: programme.version,
-      sessionTemplateId: template.ref.id,
-      week,
-      prescriptions: resolveSession(template.exercises, week, prescriptionOverrides),
-    }),
+    snapshot: daySnapshot(context, day),
     startedAt: now,
   });
   return {
@@ -234,10 +246,10 @@ function readSnapshot(session: WorkoutSessionRecord): PrescriptionSnapshot {
  * D40 / D42: the substitutes each prescribed exercise can take for this user, by original exercise id.
  * The candidates come from the domain, so the screen and `logSet` agree.
  */
-async function loadSubstitutes(
+export async function loadSubstitutes(
   client: DbClient,
   userId: string,
-  snapshot: PrescriptionSnapshot,
+  snapshot: Pick<PrescriptionSnapshot, 'programmeId' | 'exercises'>,
   locale: Locale,
 ): Promise<Map<string, SubstituteOption[]>> {
   const ids = snapshot.exercises.map((e) => e.exerciseId);
@@ -359,6 +371,23 @@ export interface WorkoutExercise extends ExerciseInfo {
   activeSubstituteId: string | null;
 }
 
+/** The snapshot's exercises in programme order, with their display text (BR-25). */
+export function workoutExercises(
+  template: TemplateContent,
+  snapshot: PrescriptionSnapshot,
+  substitutes: ReadonlyMap<string, SubstituteOption[]>,
+  active: ReadonlyMap<string, string | null> = new Map(),
+): WorkoutExercise[] {
+  return [...snapshot.exercises]
+    .sort((a, b) => a.sequence - b.sequence)
+    .map((prescription) => ({
+      ...template.exerciseInfo.get(prescription.exerciseId)!,
+      prescription,
+      substitutes: substitutes.get(prescription.exerciseId) ?? [],
+      activeSubstituteId: active.get(prescription.exerciseId) ?? null,
+    }));
+}
+
 export interface WorkoutView {
   sessionId: string;
   /** The session template's title in the user's language, e.g. "Strength A — Upper body". */
@@ -417,14 +446,7 @@ export async function getWorkout(
   return {
     sessionId,
     title: template.title,
-    exercises: [...snapshot.exercises]
-      .sort((a, b) => a.sequence - b.sequence)
-      .map((prescription) => ({
-        ...template.exerciseInfo.get(prescription.exerciseId)!,
-        prescription,
-        substitutes: substitutes.get(prescription.exerciseId) ?? [],
-        activeSubstituteId: active.get(prescription.exerciseId) ?? null,
-      })),
+    exercises: workoutExercises(template, snapshot, substitutes, active),
     status: session.status,
     scheduledDate: session.scheduledDate,
     startedAt: session.startedAt,

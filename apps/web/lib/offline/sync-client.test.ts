@@ -97,6 +97,23 @@ describe('the sync client (D89, PRD §12)', () => {
     expect([...server.applied.keys()]).toEqual([id(1), id(2)]);
   });
 
+  it('D89: while the browser is offline, nothing is sent and no attempt is counted (P4-05b)', async () => {
+    const onStatus = vi.fn();
+    const server = fakeServer();
+    await add(1);
+    vi.stubGlobal('navigator', { ...navigator, onLine: false });
+    const client = createSyncClient({ db: store, send: server.send, onStatus });
+    for (let i = 0; i < 4; i++) await client.flush();
+    expect(server.send).not.toHaveBeenCalled();
+    expect(onStatus).toHaveBeenLastCalledWith('saved');
+    expect((await store.outbox.toArray())[0]!.attempts).toBe(0);
+
+    vi.stubGlobal('navigator', { ...navigator, onLine: true });
+    await client.flush();
+    expect([...server.applied.keys()]).toEqual([id(1)]);
+    expect(onStatus).toHaveBeenLastCalledWith('synced');
+  });
+
   it('BR-6: a store closed mid-send (the page leaving) never rejects, and the writes stay for the next send', async () => {
     await add(1);
     const server = fakeServer();
