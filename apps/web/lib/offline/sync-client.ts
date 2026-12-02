@@ -33,6 +33,7 @@ export interface SyncClientOptions {
 
 export function createSyncClient({ db, send, onStatus, onNotice, onSettled }: SyncClientOptions) {
   let running: Promise<void> | null = null;
+  let again = false;
 
   async function run() {
     for (;;) {
@@ -66,11 +67,20 @@ export function createSyncClient({ db, send, onStatus, onNotice, onSettled }: Sy
    * mid-send (the page is leaving), the writes stay in the outbox for the next send (BR-6).
    */
   function flush(): Promise<void> {
-    running ??= run()
-      .catch(() => undefined)
-      .finally(() => {
-        running = null;
-      });
+    if (running) {
+      // A trigger during a pass that may already have stopped (offline, a failure) runs one more pass after it, so a
+      // reconnect or a new write never waits for the next 60 s tick.
+      again = true;
+      return running;
+    }
+    running = (async () => {
+      do {
+        again = false;
+        await run().catch(() => undefined);
+      } while (again);
+    })().finally(() => {
+      running = null;
+    });
     return running;
   }
 

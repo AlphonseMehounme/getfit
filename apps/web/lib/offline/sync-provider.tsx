@@ -3,7 +3,7 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 import { type OfflineDb, openOfflineDb } from './db';
 import { rememberDeviceUser } from './device-user';
-import { clearAnswered } from './local-workout';
+import { clearAnswered, type LocalWorkout, readLocalWorkouts } from './local-workout';
 import type { OutboxStatus } from './outbox';
 import type { SyncResult } from './protocol';
 import { sendToServer } from './send';
@@ -28,6 +28,11 @@ export interface OfflineSync {
   /** The server's answer to a write sent from this page, once it has one. */
   answer: (writeId: string) => SyncResult | undefined;
   retry: () => void;
+  /**
+   * BR-6: the device's copy of a workout as it was when the store opened, read before the first send. A send answered
+   * clears the copy (`clearAnswered`); a screen rendered from the server before that send still needs it on top.
+   */
+  copyAtOpen: (sessionId: string) => LocalWorkout | null;
 }
 
 const SyncContext = createContext<OfflineSync | null>(null);
@@ -71,24 +76,27 @@ export function SyncProvider({
     });
     let open = true;
     // Where IndexedDB can't open (e.g. some private modes), there is no outbox: the screens keep the online path.
-    db.open().then(
-      () => {
-        if (!open) return;
-        rememberDeviceUser(userId);
-        client.start();
-        setSync({
-          db,
-          saving: () => setStatus('saved'),
-          push: () => {
-            setStatus('saved');
-            return client.flush();
-          },
-          answer: (writeId) => answers.get(writeId),
-          retry: () => void client.retry(),
-        });
-      },
-      () => open && setUnavailable(true),
-    );
+    db.open()
+      .then(() => readLocalWorkouts(db))
+      .then(
+        (copies) => {
+          if (!open) return;
+          rememberDeviceUser(userId);
+          client.start();
+          setSync({
+            db,
+            saving: () => setStatus('saved'),
+            push: () => {
+              setStatus('saved');
+              return client.flush();
+            },
+            answer: (writeId) => answers.get(writeId),
+            retry: () => void client.retry(),
+            copyAtOpen: (sessionId) => copies.get(sessionId) ?? null,
+          });
+        },
+        () => open && setUnavailable(true),
+      );
     return () => {
       open = false;
       client.stop();

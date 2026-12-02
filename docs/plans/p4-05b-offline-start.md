@@ -117,6 +117,20 @@ rules stay in the domain; the card only chooses which kit to show.
 - **Elapsed time** on the device page counts from the device start; a pause taken before a reload isn't subtracted
   until the server's page takes over (display only, the server computes the duration).
 
+### Fixed after the first CI run (PR #144)
+
+CI failed "kill the page mid-workout, reopen" on both projects. Three causes, none of them new to this PR's code, but
+its timing made them show:
+
+- **The test killed the page before set 2 was on the device.** "Saved on this device" shows as a write starts (#143),
+  a moment before IndexedDB commits it. The E2E specs that kill or reload the page offline now wait until the set is
+  in the device's copy (`deviceSetSlots`). The assertions after the reopen are unchanged.
+- **The reopened screen could miss the device's copy.** The sync client sends as the store opens, and its answer
+  clears the copy, while the screen read the copy only after a render. The provider now reads the copies before the
+  first send (`copyAtOpen`), and the screen uses that read.
+- **A reconnect during an offline pass was lost.** `flush()` joined a pass that had already stopped (offline), so
+  nothing was sent until the next 60 s tick. A flush during a pass now runs one more pass after it.
+
 ## Files
 
 - `lib/offline/db.ts`: version 3 adds `startKits`.

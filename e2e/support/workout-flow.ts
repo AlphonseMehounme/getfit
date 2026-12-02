@@ -51,3 +51,29 @@ export async function logEverySet(page: Page, exerciseCount: number) {
       .click();
   }
 }
+
+/**
+ * The set slots (`exercise|set|side`) kept in this user's device copy of its workouts (D89). The indicator says "Saved
+ * on this device" as a write starts (#143), a moment before it's committed; a test that kills the page waits for the
+ * commit with this.
+ */
+export const deviceSetSlots = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<string[]>((resolve) => {
+        const userId = localStorage.getItem('getfit-user');
+        if (!userId) return resolve([]);
+        const open = indexedDB.open(`getfit-${userId}`);
+        open.onerror = () => resolve([]);
+        open.onsuccess = () => {
+          const db = open.result;
+          if (!db.objectStoreNames.contains('workouts')) return (db.close(), resolve([]));
+          const all = db.transaction('workouts').objectStore('workouts').getAll();
+          all.onsuccess = () => (
+            db.close(),
+            resolve(all.result.flatMap((copy: { sets: object }) => Object.keys(copy.sets)))
+          );
+          all.onerror = () => (db.close(), resolve([]));
+        };
+      }),
+  );

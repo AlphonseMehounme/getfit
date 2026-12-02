@@ -62,6 +62,13 @@ export async function saveWorkoutWrite(
 }
 
 /** The device's copy of a workout; none when there is none, or it can't be read (the page's data stands). */
+/** Every workout copy on the device, by session; none when the store can't be read. */
+export const readLocalWorkouts = (db: OfflineDb): Promise<Map<string, LocalWorkout>> =>
+  db.workouts.toArray().then(
+    (copies) => new Map(copies.map((c) => [c.sessionId, c])),
+    () => new Map(),
+  );
+
 export async function readLocalWorkout(
   db: OfflineDb,
   sessionId: string,
