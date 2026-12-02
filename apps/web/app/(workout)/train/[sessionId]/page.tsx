@@ -8,7 +8,7 @@ import { DeviceWorkoutScreen } from '@/components/workout/device-workout-screen'
 import type { LoggedSetValue } from '@/components/workout/workout-screen';
 import { HOME_PATH } from '@/lib/auth/paths';
 import type { Locale } from '@/lib/i18n/config';
-import { resolveExerciseMedia } from '@/lib/media/resolve';
+import { toScreenExercise } from '@/lib/workout/screen-exercise';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getWorkout } from '@/server/services/workout';
 import { getRequestClock } from '@/server/request-clock';
@@ -68,19 +68,7 @@ export default async function WorkoutPage({ params }: { params: Promise<{ sessio
     <DeviceWorkoutScreen
       sessionId={workout.sessionId}
       title={workout.title}
-      exercises={workout.exercises.map((e) => ({
-        name: e.name,
-        cues: e.cues,
-        prescription: e.prescription,
-        media: resolveExerciseMedia(e.slug, e.category, locale),
-        substitutes: e.substitutes.map((sub) => ({
-          id: sub.id,
-          name: sub.name,
-          cues: sub.cues,
-          media: resolveExerciseMedia(sub.slug, sub.category, locale),
-        })),
-        activeSubstituteId: e.activeSubstituteId,
-      }))}
+      exercises={workout.exercises.map((e) => toScreenExercise(e, locale))}
       initialSets={initialSets}
       initialIndex={openIndex}
       logSet={logSetAction}

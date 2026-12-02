@@ -11,7 +11,7 @@ import {
 import { SYNC_BATCH, type SyncRequest, type SyncResult, syncResponseSchema } from './protocol';
 
 // D89 / PRD §12: sends the outbox in order, in batches, on reconnect, when the app comes back into view and every
-// 60 s while online. One send runs at a time. A failure (offline, a server error, an answer that doesn't parse) keeps
+// 60 s while online; nothing is sent while the browser reports being offline. One send runs at a time. A failure (offline, a server error, an answer that doesn't parse) keeps
 // every write and counts an attempt; nothing is ever treated as sent unless the server says so.
 
 /** The real one posts to /api/sync (P4-04); it throws on a network error or a non-2xx answer. */
@@ -36,6 +36,9 @@ export function createSyncClient({ db, send, onStatus, onNotice, onSettled }: Sy
 
   async function run() {
     for (;;) {
+      // D89: sent while online. A browser that knows it's offline isn't asked: nothing is sent, so no attempt is
+      // counted, and the indicator stays at "Saved on this device" until a send really fails.
+      if (navigator.onLine === false) break;
       const batch = await pendingWrites(db, SYNC_BATCH);
       if (batch.length === 0) break;
       let results: SyncResult[];

@@ -1,7 +1,7 @@
 import { createSerwistRoute } from '@serwist/turbopack';
 
 // D95: serves the service worker (/serwist/sw.js). Turbopack runs no webpack plugin, so Serwist builds it here
-// (ADR-free: Serwist is the stack's choice, AGENTS §2). Precached: the offline page, the icons and the exercise
+// (ADR-free: Serwist is the stack's choice, AGENTS §2). Precached: the offline page, the device workout page (P4-05b), the icons and the exercise
 // media of the programme (PRD §12).
 export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } = createSerwistRoute(
   {
@@ -16,6 +16,8 @@ export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } =
     modifyURLPrefix: { 'media/': '/media/', 'icons/': '/icons/' },
     additionalPrecacheEntries: [
       { url: '/offline', revision: process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev' },
+      // P4-05b · D90: the device workout page, for a session started offline.
+      { url: '/train/device', revision: process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev' },
     ],
   },
 );

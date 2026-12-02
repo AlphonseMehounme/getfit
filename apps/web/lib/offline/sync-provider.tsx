@@ -2,6 +2,7 @@
 
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 import { type OfflineDb, openOfflineDb } from './db';
+import { rememberDeviceUser } from './device-user';
 import { clearAnswered } from './local-workout';
 import type { OutboxStatus } from './outbox';
 import type { SyncResult } from './protocol';
@@ -30,9 +31,13 @@ export interface OfflineSync {
 }
 
 const SyncContext = createContext<OfflineSync | null>(null);
+const UnavailableContext = createContext(false);
 
 /** Null on the server render, before the store is open, and outside the provider. */
 export const useOfflineSync = () => useContext(SyncContext);
+
+/** True once the device's store failed to open (e.g. some private modes): there will be no outbox. */
+export const useOfflineSyncUnavailable = () => useContext(UnavailableContext);
 
 export function SyncProvider({
   userId,
@@ -46,6 +51,7 @@ export function SyncProvider({
   const [status, setStatus] = useState<OutboxStatus>('synced');
   const [notice, setNotice] = useState<SyncResult | null>(null);
   const [sync, setSync] = useState<Omit<OfflineSync, 'status' | 'notice'> | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     const db = openOfflineDb(userId);
@@ -68,6 +74,7 @@ export function SyncProvider({
     db.open().then(
       () => {
         if (!open) return;
+        rememberDeviceUser(userId);
         client.start();
         setSync({
           db,
@@ -80,7 +87,7 @@ export function SyncProvider({
           retry: () => void client.retry(),
         });
       },
-      () => undefined,
+      () => open && setUnavailable(true),
     );
     return () => {
       open = false;
@@ -90,8 +97,10 @@ export function SyncProvider({
   }, [userId, send]);
 
   return (
-    <SyncContext.Provider value={sync && { ...sync, status, notice }}>
-      {children}
-    </SyncContext.Provider>
+    <UnavailableContext.Provider value={unavailable}>
+      <SyncContext.Provider value={sync && { ...sync, status, notice }}>
+        {children}
+      </SyncContext.Provider>
+    </UnavailableContext.Provider>
   );
 }

@@ -7,6 +7,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { FormAlert } from '@/components/ui/form-alert';
 import { clearUserCaches } from '@/lib/offline/caches';
 import { deleteOfflineDb, openOfflineDb } from '@/lib/offline/db';
+import { forgetDeviceUser } from '@/lib/offline/device-user';
 import { sendToServer } from '@/lib/offline/send';
 import { createSyncClient, type Send } from '@/lib/offline/sync-client';
 
@@ -45,6 +46,7 @@ export function SignOutButton({
   const leave = async (keepStore: boolean) => {
     await clearUserCaches();
     if (!keepStore) await deleteOfflineDb(userId).catch(() => undefined);
+    forgetDeviceUser();
     await signOut();
   };
 

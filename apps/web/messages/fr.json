@@ -414,6 +414,16 @@
       "bestPace": "Meilleure allure : {pace} /{unit}",
       "on": "{record} · {date}",
       "link": "Voir tes progrès"
+    },
+    "offlineStart": {
+      "cardTitle": "Aujourd’hui : {session}",
+      "cardBody": "Cette page a été enregistrée un jour précédent. Tu peux commencer la séance du jour sur cet appareil : elle sera synchronisée dès que tu seras de nouveau en ligne.",
+      "start": "Commencer la séance",
+      "resume": "Reprendre la séance",
+      "tooEarly": "Cette séance pourra être commencée le jour prévu.",
+      "windowClosed": "Cette séance ne peut plus être enregistrée.",
+      "needsConnection": "Rouvrir une séance enregistrée demande une connexion.",
+      "refused": "Cette séance ne peut pas être commencée maintenant."
     }
   },
   "Programme": {
@@ -726,6 +736,12 @@
       "keptUnlinked": "Cette séance est enregistrée, mais elle ne compte pas pour son jour : ce jour a déjà été enregistré sur un autre appareil.",
       "notApplied": "Certaines modifications n’ont pas pu être appliquées, par exemple parce qu’elles avaient déjà été faites sur un autre appareil.",
       "toToday": "Retour à Aujourd’hui"
+    },
+    "device": {
+      "loading": "Ouverture de la séance…",
+      "notOnDeviceTitle": "Séance introuvable sur cet appareil",
+      "notOnDeviceBody": "Cette séance n’a pas été commencée sur cet appareil, ou elle est déjà synchronisée. Ouvre-la depuis Aujourd’hui une fois en ligne.",
+      "toToday": "Aller à Aujourd’hui"
     }
   },
   "NotFound": {

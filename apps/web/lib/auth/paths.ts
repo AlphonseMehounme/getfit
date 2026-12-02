@@ -34,6 +34,8 @@ const PUBLIC_PATHS = new Set([
   OFFLINE_PATH,
   // D95: the PWA manifest is read by the browser before any session.
   '/manifest.webmanifest',
+  // P4-05b · D90: the precached device workout shell. It renders no user data; the workout comes from the device.
+  '/train/device',
 ]);
 // D95: the service worker is served at /serwist/sw.js.
 const PUBLIC_PREFIXES = ['/auth/', '/serwist/'];
