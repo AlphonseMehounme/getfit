@@ -2,7 +2,10 @@
 import 'fake-indexeddb/auto';
 import '@/test/dialog-shim';
 import type { Prescription } from '@getfit/domain';
-import { screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import type { ReactNode } from 'react';
+import en from '@/messages/en.json';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PauseAction } from '@/lib/hooks/use-workout-pause';
@@ -77,6 +80,13 @@ function fakeSend(offline = false) {
   });
 }
 
+/** The EN messages as a wrapper, so a rerender keeps the same tree (and the provider's state). */
+const English = ({ children }: { children: ReactNode }) => (
+  <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+    {children}
+  </NextIntlClientProvider>
+);
+
 const doneAsPlanned = (set: string) =>
   within(screen.getByRole('group', { name: set })).getByRole('button', { name: 'Done as planned' });
 
@@ -140,6 +150,24 @@ describe('DeviceWorkoutScreen (P4-05, D89, BR-6)', () => {
     expect(await screen.findByRole('button', { name: 'Resume' })).toBeTruthy();
     await waitFor(() => expect(screen.getByText('Saved on this device')).toBeTruthy());
     await expectNoAxeViolations(container);
+  });
+
+  it('BR-6: a reload online shows the device’s sets, even when their send is answered before the screen reads them', async () => {
+    await leaveOnDevice();
+    const db = openOfflineDb(`device-${user}`);
+    const tree = (child: ReactNode) => (
+      <SyncProvider userId={`device-${user}`} send={fakeSend()}>
+        {child}
+      </SyncProvider>
+    );
+    // The screen mounts only once the send that went out as the store opened is answered and has cleared the copy.
+    const { rerender } = render(tree(null), { wrapper: English });
+    await waitFor(async () => expect(await db.workouts.count()).toBe(0));
+    rerender(tree(<DeviceWorkoutScreen {...props()} />));
+    // The page's server data was read before that send: the copy read at open still goes on top.
+    expect(await screen.findByRole('heading', { level: 2, name: 'Push-up' })).toBeTruthy();
+    expect(screen.getByText('3 of 4 sets done')).toBeTruthy();
+    db.close();
   });
 
   it('every set logged on the device: it reopens on the last exercise', async () => {

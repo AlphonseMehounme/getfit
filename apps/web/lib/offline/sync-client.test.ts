@@ -114,6 +114,20 @@ describe('the sync client (D89, PRD §12)', () => {
     expect(onStatus).toHaveBeenLastCalledWith('synced');
   });
 
+  it('D89: back online while an offline pass is finishing, the reconnect still sends (P4-05b)', async () => {
+    const server = fakeServer();
+    await add(1);
+    vi.stubGlobal('navigator', { ...navigator, onLine: false });
+    const client = createSyncClient({ db: store, send: server.send });
+    const offlinePass = client.flush();
+    // The reconnect arrives before that pass has finished: it runs once more after it, not only at the next trigger.
+    vi.stubGlobal('navigator', { ...navigator, onLine: true });
+    const reconnect = client.flush();
+    await Promise.all([offlinePass, reconnect]);
+    expect([...server.applied.keys()]).toEqual([id(1)]);
+    expect(server.send).toHaveBeenCalledTimes(1);
+  });
+
   it('BR-6: a store closed mid-send (the page leaving) never rejects, and the writes stay for the next send', async () => {
     await add(1);
     const server = fakeServer();

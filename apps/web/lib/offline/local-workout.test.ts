@@ -1,7 +1,13 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { deleteOfflineDb, type OfflineDb, openOfflineDb } from './db';
-import { clearAnswered, mergeSets, readLocalWorkout, saveWorkoutWrite } from './local-workout';
+import {
+  clearAnswered,
+  mergeSets,
+  readLocalWorkout,
+  readLocalWorkouts,
+  saveWorkoutWrite,
+} from './local-workout';
 
 const NOW = new Date('2026-11-23T07:05:00Z');
 const SESSION = '3f1d2c3e-0000-4000-8000-000000000001';
@@ -107,6 +113,14 @@ describe('the workout’s local copy (P4-05, D89, BR-6)', () => {
     await logSet('a|1|both', 6);
     db.close();
     expect(await readLocalWorkout(db, SESSION)).toBeNull();
+    expect((await readLocalWorkouts(db)).size).toBe(0);
+  });
+
+  it('reads every copy, by session', async () => {
+    await logSet('a|1|both', 6);
+    const copies = await readLocalWorkouts(db);
+    expect([...copies.keys()]).toEqual([SESSION]);
+    expect(copies.get(SESSION)!.sets['a|1|both']).toMatchObject(set(6));
   });
 
   it('merge: the device’s sets go over the server’s, which keep the rest', () => {

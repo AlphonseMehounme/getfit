@@ -3,6 +3,7 @@ import { expect, test, testIpHeaders } from './support/test';
 import en from '../apps/web/messages/en.json' with { type: 'json' };
 import { logIn } from './support/auth-flow';
 import {
+  deviceSetSlots,
   logEverySet,
   MONDAY,
   setNow,
@@ -83,6 +84,8 @@ async function startAndLogTwoSets(page: Page) {
     await expect(page.getByRole('main').getByText(`${set}: done, 6 reps`)).toBeAttached();
   }
   await expect(page.getByRole('status').filter({ hasText: en.Sync.saved })).toBeVisible();
+  // The indicator says so as a write starts: both sets are committed to the device's store before going on.
+  await expect.poll(async () => (await deviceSetSlots(page)).length).toBe(2);
   return new URL(page.url()).searchParams.get('session')!;
 }
 

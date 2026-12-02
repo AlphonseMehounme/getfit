@@ -1,7 +1,7 @@
 import { expect, test } from './support/test';
 import en from '../apps/web/messages/en.json' with { type: 'json' };
 import { expectNoAxeViolations } from './support/auth-flow';
-import { setRow, startOnMonday, strengthA } from './support/workout-flow';
+import { deviceSetSlots, setRow, startOnMonday, strengthA } from './support/workout-flow';
 
 // P1-17b: Today → Start workout → log sets → reload → resume at the same set (BR-6, D21); partial save (D31, D32).
 // The full milestone flow (every set, completed, log out and in, a second device) is e2e/milestone.spec.ts.
@@ -94,6 +94,10 @@ test('P4-05 · PRD §6.5 AC: kill the page mid-workout, reopen, and it resumes a
   await setRow(page, 'Set 2').getByRole('button', { name: en.Workout.doneAsPlanned }).click();
   await expect(page.getByRole('main').getByText('Set 2: done, 6 reps')).toBeAttached();
   await expect(page.getByRole('status').filter({ hasText: en.Sync.saved })).toBeVisible();
+  // Killed only once set 2 is committed to the device's store: the indicator says so as the write starts.
+  await expect
+    .poll(async () => (await deviceSetSlots(page)).some((slot) => slot.endsWith('|2|both')))
+    .toBe(true);
 
   // The page is killed with set 2 still on the device, then the workout is opened again online.
   await page.close();

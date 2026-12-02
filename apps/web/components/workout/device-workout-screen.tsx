@@ -1,8 +1,8 @@
 'use client';
 
 import { firstOpenSlot } from '@getfit/domain';
-import { useEffect, useMemo, useState } from 'react';
-import { type LocalWorkout, mergeSets, readLocalWorkout } from '@/lib/offline/local-workout';
+import { useMemo } from 'react';
+import { type LocalWorkout, mergeSets } from '@/lib/offline/local-workout';
 import { useOfflineSync } from '@/lib/offline/sync-provider';
 import { outboxWorkoutActions } from '@/lib/offline/workout-actions';
 import { toLoggedSets } from '@/lib/workout/logged-sets';
@@ -31,21 +31,14 @@ function withDeviceCopy(props: WorkoutScreenProps, copy: LocalWorkout): WorkoutS
 
 export function DeviceWorkoutScreen(props: WorkoutScreenProps) {
   const sync = useOfflineSync();
-  const [copy, setCopy] = useState<LocalWorkout | null>(null);
   const { sessionId, logSet, pause, resume, finish } = props;
   const db = sync?.db;
   const saving = sync?.saving;
   const push = sync?.push;
   const answer = sync?.answer;
 
-  useEffect(() => {
-    if (!db) return;
-    let current = true;
-    void readLocalWorkout(db, sessionId).then((found) => current && setCopy(found));
-    return () => {
-      current = false;
-    };
-  }, [db, sessionId]);
+  // Read when the store opened, before anything was sent: a send answered first would clear it (BR-6).
+  const copy = sync?.copyAtOpen(sessionId) ?? null;
 
   const actions = useMemo(
     () =>
