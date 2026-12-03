@@ -41,6 +41,9 @@ export default defineConfig({
         'apps/web/server/rate-limit.ts',
         // P4-09: the data export's files (D92).
         'apps/web/lib/export/**/*.ts',
+        // P4-10: account deletion (D88, D93).
+        'apps/web/lib/account/**/*.ts',
+        'apps/web/server/services/posthog-deletion.ts',
         // P1-14: design-system components, tested with Testing Library and axe.
         'apps/web/components/ui/{card,skeleton,empty-state,error-state,week-strip}.tsx',
         'apps/web/components/ui/{dialog,sheet,toast,number-stepper,app-nav}.tsx',

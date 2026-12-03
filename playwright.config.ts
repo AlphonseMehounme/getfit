@@ -41,12 +41,15 @@ export default defineConfig({
       NODE_ENV: 'test',
       NEXT_PUBLIC_SUPABASE_URL: supabase.apiUrl,
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: supabase.publishableKey,
+      // P4-10 · D93: account deletion runs with the service-role key, on the server only.
+      SUPABASE_SECRET_KEY: supabase.secretKey,
       APP_ORIGIN: origin,
       // D95: the service worker is registered under `next dev` too while the tests run (P4-02).
       NEXT_PUBLIC_GETFIT_SERVICE_WORKER: 'on',
       // Keep test runs out of the real monitoring and analytics projects, even when .env.local has keys (P1-15).
       NEXT_PUBLIC_SENTRY_DSN: '',
       POSTHOG_API_KEY: '',
+      POSTHOG_PERSONAL_API_KEY: '',
     },
     reuseExistingServer: !isCI,
     timeout: 120_000,
