@@ -1,12 +1,24 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { Notice } from '@/components/ui/notice';
 import { LOGIN_PATH, SIGN_UP_PATH } from '@/lib/auth/paths';
 
-export default async function LandingPage() {
+// D93: after an account is deleted, the landing page confirms it (`?account=deleted`).
+export default async function LandingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ account?: string | string[] }>;
+}) {
   const t = await getTranslations('Landing');
+  const { account } = await searchParams;
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-4 px-4 py-16">
+      {account === 'deleted' ? (
+        <Notice tone="info" title={t('deletedTitle')} live>
+          {t('deleted')}
+        </Notice>
+      ) : null}
       <h1 className="text-accent text-4xl font-semibold tracking-tight">{t('title')}</h1>
       <p className="text-2xl font-medium">{t('tagline')}</p>
       <p className="text-muted text-lg">{t('subtitle')}</p>

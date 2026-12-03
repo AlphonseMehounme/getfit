@@ -2,13 +2,16 @@
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
 import { LOGIN_PATH, PROFILE_PATH } from '@/lib/auth/paths';
+import { defaultLocale, isLocale } from '@/lib/i18n/config';
 import { setLocaleCookie } from '@/lib/i18n/locale-cookie';
 import { isOnboardingStep } from '@/lib/onboarding/steps';
 import type { StepActionResult } from '@/lib/onboarding/use-step-submit';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { THEME_COOKIE, THEME_COOKIE_MAX_AGE_S } from '@/lib/theme';
 import { getRequestClock } from '@/server/request-clock';
+import { deleteAccount, type DeleteAccountResult } from '@/server/services/account';
 import { signOut } from '@/server/services/auth';
 import { saveOnboardingStep } from '@/server/services/onboarding';
 import { savePreferences } from '@/server/services/settings';
@@ -20,6 +23,16 @@ export async function signOutAction(): Promise<void> {
   const supabase = await createSupabaseServerClient();
   await signOut(supabase);
   redirect(LOGIN_PATH);
+}
+
+/** D93: the account is deleted on the server; the dialog then cleans the device and leaves for the landing page. */
+export async function deleteAccountAction(input: unknown): Promise<DeleteAccountResult> {
+  const locale = await getLocale();
+  return deleteAccount(
+    await createSupabaseServerClient(),
+    input,
+    isLocale(locale) ? locale : defaultLocale,
+  );
 }
 
 const savedPath = (section: string) => `${PROFILE_PATH}?saved=${section}`;

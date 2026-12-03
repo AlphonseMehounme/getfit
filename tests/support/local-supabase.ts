@@ -4,7 +4,10 @@ export interface LocalSupabase {
   apiUrl: string;
   dbUrl: string;
   publishableKey: string;
-  /** Test fixtures only (D29): creating and deleting test users. Never used by app code. */
+  /**
+   * Test fixtures (D29): creating and deleting test users. The app uses it only for account deletion (D93), and the
+   * E2E server gets it for that.
+   */
   secretKey: string;
   /** Local mail catcher that receives every auth email. */
   mailpitUrl: string;

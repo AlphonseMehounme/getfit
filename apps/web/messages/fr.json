@@ -8,7 +8,9 @@
     "tagline": "Renforcement et course à pied, réunis dans un seul programme structuré.",
     "subtitle": "Chaque jour, sache quoi faire, pourquoi, et quand récupérer.",
     "login": "Se connecter",
-    "signUp": "Créer un compte"
+    "signUp": "Créer un compte",
+    "deletedTitle": "Compte supprimé",
+    "deleted": "Ton compte et toutes ses données ont été supprimés."
   },
   "Auth": {
     "fields": {
@@ -146,6 +148,19 @@
       "offline": "Le téléchargement de tes données nécessite une connexion. Réessaie une fois de nouveau en ligne.",
       "rateLimited": "Tu as téléchargé tes données plusieurs fois au cours de la dernière heure. Réessaie plus tard.",
       "error": "Une erreur s’est produite. Réessaie dans un instant."
+    },
+    "delete": {
+      "open": "Supprimer le compte",
+      "title": "Supprimer ton compte ?",
+      "body": "Ton compte et tout son contenu seront supprimés définitivement : ton profil, ton programme, tes séances, tes courses, tes mesures et tes bilans de la semaine. Cette action est irréversible.",
+      "export": "Pour en garder une copie, télécharge d’abord tes données (Tes données, plus haut).",
+      "phraseIntro": "Pour confirmer, tape :",
+      "label": "Tape la phrase pour confirmer",
+      "cancel": "Garder mon compte",
+      "confirm": "Supprimer mon compte",
+      "deleting": "Suppression…",
+      "offline": "La suppression de ton compte nécessite une connexion. Réessaie une fois de nouveau en ligne.",
+      "failed": "Ton compte n’a pas pu être supprimé. Réessaie dans un instant."
     }
   },
   "States": {
