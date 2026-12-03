@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import type { LocalDate } from '../time/local-date';
+import type { Instant } from '../time/clock';
+import { instantAtLocalTime } from '../time/zone';
 import { paceSeconds } from './pace';
 
 // BR-20 / BR-21: a run needs whole metres > 0 and whole seconds > 0. A pace outside
@@ -47,4 +50,18 @@ export function checkPace(run: RunMeasurement): PaceCheck {
     return { needsConfirmation: true, reason: 'paceTooSlow', paceSPerKm };
   }
   return { needsConfirmation: false };
+}
+
+/**
+ * PRD §6.6: a run can't start after `now`. Its start is the local wall-clock time typed, in the user's time zone
+ * (DST handled as `instantAtLocalTime`). Checked on the device before a run is queued offline, and on the server.
+ */
+export function isFutureStart(
+  start: { date: LocalDate; hours: number; minutes: number },
+  timeZone: string,
+  now: Instant,
+): boolean {
+  return (
+    instantAtLocalTime(start.date, start.hours, start.minutes, timeZone).getTime() > now.getTime()
+  );
 }

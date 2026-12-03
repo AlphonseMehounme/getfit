@@ -3,7 +3,7 @@ import '@/test/dialog-shim';
 import { parseLocalDate as d } from '@getfit/domain';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { runFormDefaults } from '@/lib/running/run-form-values';
 import type { RunLinkPrompt } from '@/server/services/running';
 import { expectNoAxeViolations, renderWithIntl } from '@/test/render';
@@ -50,7 +50,7 @@ function renderForm(
       keepsLink={options.keepsLink ?? null}
       submitLabel="Save run"
       actions={actions}
-      recordPath={`/train/run/${RUN_ID}`}
+      timeZone="Europe/Paris"
     />,
   );
   return { ...view, actions };
@@ -65,6 +65,14 @@ async function typeReference() {
 const save = () => userEvent.click(screen.getByRole('button', { name: 'Save run' }));
 
 describe('RunForm (PRD §6.6)', () => {
+  // The device checks the start against its own clock: Monday 30 Nov 2026, 13:00 in Paris.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-30T12:00:00Z') });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('AC: 10.84 km in 1:19:30 shows 7:20 /km and 8.2 km/h as typed; Yes links the run', async () => {
     const { actions, container } = renderForm({ prompt: LINK });
     expect(screen.getAllByText('—')).toHaveLength(2);
@@ -241,8 +249,8 @@ describe('RunForm (PRD §6.6)', () => {
         unit="km"
         keepsLink={null}
         submitLabel="Save run"
+        timeZone="Europe/Paris"
         actions={{ save: saveRun, linkOption }}
-        recordPath="/x"
       />,
     );
     const date = screen.getByLabelText('Date');

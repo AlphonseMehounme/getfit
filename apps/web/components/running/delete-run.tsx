@@ -1,15 +1,19 @@
 'use client';
 
 import { Trash2 } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useCallback, useState, useTransition } from 'react';
-import { Button } from '@/components/ui/button';
+import { useCallback, useMemo, useState, useTransition } from 'react';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { FormAlert } from '@/components/ui/form-alert';
-import type { DeleteRunResult } from '@/server/services/running';
+import { Notice } from '@/components/ui/notice';
+import { outboxRunWrite, type RunWrite } from '@/lib/offline/run-actions';
+import { useOfflineSync } from '@/lib/offline/sync-provider';
 
 // PRD §6.6: deleting a run asks for confirmation. It is a soft delete that frees the day the run fulfilled (D26).
+// P4-06a: it goes through the outbox (D87, D89); offline, it is kept on the device and the page says so.
 
 export function DeleteRun({
   runId,
@@ -17,7 +21,8 @@ export function DeleteRun({
   afterPath,
 }: {
   runId: string;
-  deleteRun: (input: { id: string }) => Promise<DeleteRunResult>;
+  /** The server action: the online path, and the fallback when the device can't keep the write. */
+  deleteRun: RunWrite;
   /** Where to go once the run is deleted. */
   afterPath: string;
 }) {
@@ -25,13 +30,28 @@ export function DeleteRun({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [onDevice, setOnDevice] = useState(false);
   const [pending, startTransition] = useTransition();
   const close = useCallback(() => setOpen(false), []);
+  const sync = useOfflineSync();
+  const { db, saving, push, answer } = sync ?? {};
+  const remove = useMemo(
+    () =>
+      db && saving && push && answer
+        ? outboxRunWrite({ db, saving, push, answer }, 'run.delete', deleteRun)
+        : deleteRun,
+    [db, saving, push, answer, deleteRun],
+  );
 
   const confirm = () =>
     startTransition(async () => {
       setFailed(false);
-      const result = await deleteRun({ id: runId }).catch(() => null);
+      const result = await remove({ id: runId }).catch(() => null);
+      if (result?.ok && result.synced === false) {
+        setOpen(false);
+        setOnDevice(true);
+        return;
+      }
       if (result?.ok) {
         router.push(afterPath);
         router.refresh();
@@ -39,6 +59,19 @@ export function DeleteRun({
       }
       setFailed(true);
     });
+
+  if (onDevice) {
+    return (
+      <div className="flex flex-col gap-4">
+        <Notice tone="info" title={t('offline.deletedTitle')} live>
+          {t('offline.deletedOnDevice')}
+        </Notice>
+        <Link href={afterPath} className={buttonVariants({ width: 'full' })}>
+          {t('offline.toToday')}
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <>

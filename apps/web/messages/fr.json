@@ -830,6 +830,18 @@
       "title": "La course n’a pas pu être chargée",
       "body": "Vérifie ta connexion, puis réessaie.",
       "retry": "Réessayer"
+    },
+    "offline": {
+      "linkUnavailable": "Ta semaine ne peut pas être vérifiée pour l’instant (tu es peut-être hors ligne) : cette course est enregistrée seule. Modifie-la une fois en ligne pour la compter comme sortie longue.",
+      "savedTitle": "Course enregistrée",
+      "savedOnDevice": "Enregistrée sur cet appareil. Elle sera synchronisée dès que tu seras de nouveau en ligne.",
+      "keptUnlinked": "Cette course est enregistrée, mais elle ne compte pas comme sortie longue : la sortie longue ne pouvait plus lui être liée, par exemple parce qu’elle a été enregistrée sur un autre appareil.",
+      "notApplied": "Cette course a été modifiée plus tard sur un autre appareil : c’est cette version qui est gardée.",
+      "viewRun": "Voir la course",
+      "toToday": "Retour à Aujourd’hui",
+      "deletedTitle": "Course supprimée",
+      "deletedOnDevice": "Supprimée sur cet appareil. La suppression sera synchronisée dès que tu seras de nouveau en ligne.",
+      "noticeTitle": "Synchronisé, avec un changement"
     }
   },
   "Charts": {

@@ -3,9 +3,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { RunForm } from '@/components/running/run-form';
+import { RunSync } from '@/components/running/run-sync';
 import { redirectToLogin } from '@/lib/auth/redirect-to-login';
 import { runFormDefaults } from '@/lib/running/run-form-values';
-import { runPath } from '@/lib/running/paths';
+import { SyncProvider } from '@/lib/offline/sync-provider';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getRequestClock } from '@/server/request-clock';
 import { getRunFormContext, getRunRecord } from '@/server/services/running';
@@ -44,18 +45,22 @@ export default async function EditRunPage({ params }: { params: Promise<{ runId:
       }
     : null;
 
+  // P4-06a · D89: the outbox is opened in the page, not the layout (P4-05b).
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-semibold tracking-tight">{t('editTitle')}</h1>
-      <RunForm
-        runId={run.id}
-        initial={runFormDefaults(run, { date: run.date, time: run.time }, unit)}
-        unit={unit}
-        keepsLink={keepsLink}
-        submitLabel={t('save')}
-        actions={actions}
-        recordPath={runPath(run.id)}
-      />
-    </div>
+    <SyncProvider userId={context.userId}>
+      <div className="flex flex-col gap-6">
+        <h1 className="text-3xl font-semibold tracking-tight">{t('editTitle')}</h1>
+        <RunSync />
+        <RunForm
+          runId={run.id}
+          initial={runFormDefaults(run, { date: run.date, time: run.time }, unit)}
+          unit={unit}
+          timeZone={context.timeZone}
+          keepsLink={keepsLink}
+          submitLabel={t('save')}
+          actions={actions}
+        />
+      </div>
+    </SyncProvider>
   );
 }
