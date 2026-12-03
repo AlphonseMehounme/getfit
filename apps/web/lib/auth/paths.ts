@@ -36,6 +36,8 @@ const PUBLIC_PATHS = new Set([
   '/manifest.webmanifest',
   // P4-05b · D90: the precached device workout shell. It renders no user data; the workout comes from the device.
   '/train/device',
+  // P4-06b · D87: the precached device run shell, the same way; the run kit comes from the device.
+  '/train/run/device',
 ]);
 // D95: the service worker is served at /serwist/sw.js.
 const PUBLIC_PREFIXES = ['/auth/', '/serwist/'];

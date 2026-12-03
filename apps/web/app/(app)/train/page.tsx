@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { LibraryShortcut } from '@/components/library/library-shortcut';
+import { RunEntryLink } from '@/components/running/run-entry-link';
 import { HistoryList } from '@/components/train/history-list';
 import { TodayPanel } from '@/components/train/today-panel';
 import { redirectToLogin } from '@/lib/auth/redirect-to-login';
-import { newRunPath } from '@/lib/running/paths';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getRequestClock } from '@/server/request-clock';
 import { getTrainHub } from '@/server/services/history';
@@ -34,9 +33,8 @@ export default async function TrainPage({
   if (!hub) return redirectToLogin();
   const t = await getTranslations('Train');
   const logRun = (
-    <Link href={newRunPath()} className={secondaryLink}>
-      {t('logRun')}
-    </Link>
+    // P4-06b: offline, the device run page.
+    <RunEntryLink className={secondaryLink}>{t('logRun')}</RunEntryLink>
   );
 
   return (

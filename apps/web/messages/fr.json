@@ -842,6 +842,12 @@
       "deletedTitle": "Course supprimée",
       "deletedOnDevice": "Supprimée sur cet appareil. La suppression sera synchronisée dès que tu seras de nouveau en ligne.",
       "noticeTitle": "Synchronisé, avec un changement"
+    },
+    "device": {
+      "loading": "Chargement…",
+      "noKitTitle": "Pas encore disponible hors ligne",
+      "noKitBody": "Pour enregistrer une course sans connexion, ouvre Aujourd’hui une fois en ligne sur cet appareil. Tu peux aussi l’enregistrer une fois de nouveau en ligne.",
+      "toToday": "Retour à Aujourd’hui"
     }
   },
   "Charts": {

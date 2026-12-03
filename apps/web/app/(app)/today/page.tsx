@@ -8,6 +8,7 @@ import { ReviewReadyCard } from '@/components/today/review-ready-card';
 import { RecentActivity } from '@/components/today/recent-activity';
 import { OfflineStartCard } from '@/components/today/offline-start-card';
 import { SessionAction } from '@/components/today/session-action';
+import { StoreRunKit } from '@/components/today/store-run-kit';
 import { StoreStartKits } from '@/components/today/store-start-kits';
 import { ThisWeek } from '@/components/today/this-week';
 import { TodayHeader } from '@/components/today/today-header';
@@ -23,6 +24,7 @@ import { getRequestClock } from '@/server/request-clock';
 import { getOverview } from '@/server/services/progress';
 import { getOpenReview } from '@/server/services/review';
 import { getToday } from '@/server/services/schedule';
+import { getRunKit } from '@/server/services/running';
 import { getStartKits } from '@/server/services/start-kit';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -36,18 +38,19 @@ const toDate = (date: LocalDate) => new Date(`${date}T12:00:00Z`);
 // PRD §6.3 (Phase 1 subset): what to do today, then the week. Every value comes from getToday (AGENTS §5).
 export default async function TodayPage() {
   const [client, clock] = [await createSupabaseServerClient(), await getRequestClock()];
-  const [view, openReview, overview, startKits] = await Promise.all([
+  const [view, openReview, overview, startKits, runKit] = await Promise.all([
     getToday(client, clock),
     getOpenReview(client, clock),
     getOverview(client, clock),
     getStartKits(client, clock),
+    getRunKit(client, clock),
   ]);
   if (!view || !overview) return redirectToLogin();
   // PRD §6.3: one card at most. A review already done needs no card (Progress offers to edit it).
   const reviewReady =
     openReview && !openReview.saved ? <ReviewReadyCard review={openReview} /> : null;
   if (view.kind === 'not_enrolled') redirect(START_PATH);
-  if (!startKits) return redirectToLogin();
+  if (!startKits || !runKit) return redirectToLogin();
 
   const t = await getTranslations('Today');
   const format = await getFormatter();
@@ -93,6 +96,8 @@ export default async function TodayPage() {
         <TodayHeader view={view} />
         {/* Kept on the device for an offline start; offered here when this copy is from an earlier day. */}
         <StoreStartKits kits={startKits.kits} />
+        {/* P4-06b: kept on the device to log a run offline, from the device run page. */}
+        <StoreRunKit kit={runKit} />
         <OfflineStartCard pageDate={view.today} />
         {/* PRD §6.3: one card at most; a missed session comes first (D37). */}
         {view.attention ? <AttentionCard attention={view.attention} /> : reviewReady}

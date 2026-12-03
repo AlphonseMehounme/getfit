@@ -1,5 +1,7 @@
 import {
+  addDays,
   type Clock,
+  compareLocalDates,
   instantAtLocalTime,
   isFutureStart,
   type LocalDate,
@@ -11,7 +13,9 @@ import {
   type RunLinkOption,
   runLinkOption,
   toMetres,
+  type UnitSystem,
 } from '@getfit/domain';
+import type { RunKit } from '@/lib/offline/run-kit';
 import { type Track, track } from '@/lib/observability/analytics';
 import {
   deleteRunSchema,
@@ -55,6 +59,7 @@ export type DeleteRunResult = { ok: true } | { ok: false; error: Failure | 'not_
 interface RunContext {
   userId: string;
   timeZone: string;
+  units: UnitSystem;
   /** Null when the user has no active enrolment: a run is then always unlinked. */
   schedule: ScheduleContext | null;
 }
@@ -68,6 +73,7 @@ async function runContext(client: DbClient, clock: Clock): Promise<RunContext | 
   return {
     userId: user.id,
     timeZone: profile.timezone,
+    units: profile.preferred_units,
     schedule: typeof schedule === 'string' ? null : schedule,
   };
 }
@@ -80,6 +86,8 @@ function linkOptionFor(
   context: RunContext,
   run: { id: string; date: LocalDate },
   replacing: RunRecord | null = null,
+  /** When the question is asked; the request's time, unless the run kit asks it for a later day (P4-06b). */
+  at?: Date,
 ): RunLinkOption {
   const { schedule } = context;
   if (!schedule) return { kind: 'none', reason: 'no_long_run' };
@@ -90,7 +98,7 @@ function linkOptionFor(
         logged: schedule.scheduleInput.logged.filter((l) => l.programmeDayId !== ownDay),
       }
     : schedule.scheduleInput;
-  const moveContext = moveContextFor(input, mondayOf(run.date), schedule.now, schedule.adHoc);
+  const moveContext = moveContextFor(input, mondayOf(run.date), at ?? schedule.now, schedule.adHoc);
   return runLinkOption(moveContext, run);
 }
 
@@ -203,6 +211,28 @@ export async function getRunLinkOption(
   const replacing = parsed.data.id ? await findRun(client, parsed.data.id) : null;
   const option = linkOptionFor(context, { id: parsed.data.id ?? '', date }, replacing);
   return { ...option, longRun: longRunOf(context, date) };
+}
+
+/**
+ * P4-06b · D33: what the device keeps to log a run offline: units, zone, and the question for a new run on each day of
+ * last week and this week (D14), as `getRunLinkOption` asks it on that day: now for today and earlier days, at noon on
+ * a later day (a run can't be logged before its day, so asked now, a later day's answer would always be "closed").
+ * The server asks again on sync. Null when nobody is signed in.
+ */
+export async function getRunKit(client: DbClient, clock: Clock): Promise<RunKit | null> {
+  const context = await runContext(client, clock);
+  if (!context) return null;
+  const today = localDateAt(clock.now(), context.timeZone);
+  const monday = mondayOf(today);
+  const prompts: RunKit['prompts'] = {};
+  for (let day = -7; day < 7; day++) {
+    const date = addDays(monday, day);
+    const later = compareLocalDates(date, today) > 0;
+    const at = later ? instantAtLocalTime(date, 12, 0, context.timeZone) : undefined;
+    const option = linkOptionFor(context, { id: '', date }, null, at);
+    prompts[date] = { ...option, longRun: longRunOf(context, date) };
+  }
+  return { units: context.units, timeZone: context.timeZone, prompts };
 }
 
 /** Writes the run with the link the user chose, if the server offers it. */

@@ -1,10 +1,12 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { LocalWorkout } from './local-workout';
 import type { WriteKind } from './protocol';
+import type { StoredRunKit } from './run-kit';
 import type { StartKit } from './start-kit';
 
 // D89: the device's own store (IndexedDB through Dexie), one database per signed-in user, so two people on one device
-// never share a queue. Version 2 adds the open workout's local copy (P4-05), version 3 the start kits (P4-05b); P4-06 adds the runs.
+// never share a queue. Version 2 adds the open workout's local copy (P4-05), version 3 the start kits (P4-05b), version 4 the run kit
+// (P4-06b).
 
 /** A write kept on the device until the server has answered it (BR-6). */
 export interface OutboxEntry {
@@ -24,6 +26,7 @@ export class OfflineDb extends Dexie {
   outbox!: EntityTable<OutboxEntry, 'seq'>;
   workouts!: EntityTable<LocalWorkout, 'sessionId'>;
   startKits!: EntityTable<StartKit, 'programmeDayId'>;
+  runKit!: EntityTable<StoredRunKit, 'key'>;
 
   constructor(name: string) {
     super(name);
@@ -33,6 +36,12 @@ export class OfflineDb extends Dexie {
       outbox: '++seq, id, attempts',
       workouts: 'sessionId',
       startKits: 'programmeDayId',
+    });
+    this.version(4).stores({
+      outbox: '++seq, id, attempts',
+      workouts: 'sessionId',
+      startKits: 'programmeDayId',
+      runKit: 'key',
     });
   }
 }

@@ -842,6 +842,12 @@
       "deletedTitle": "Run deleted",
       "deletedOnDevice": "Deleted on this device. It will sync as soon as you’re back online.",
       "noticeTitle": "Synced, with a change"
+    },
+    "device": {
+      "loading": "Loading…",
+      "noKitTitle": "Not available offline yet",
+      "noKitBody": "To log a run with no connection, open Today once while online on this device. You can also log it when you’re back online.",
+      "toToday": "Back to Today"
     }
   },
   "Charts": {

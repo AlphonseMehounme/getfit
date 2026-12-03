@@ -1,9 +1,9 @@
 import { defaultCache } from '@serwist/turbopack/worker';
 import { type PrecacheEntry, Serwist, type SerwistGlobalConfig } from 'serwist';
 
-// D95 / PRD §12: the service worker. It precaches the app shell, the offline page, the device workout page (P4-05b) and the programme's exercise media,
-// and keeps pages already visited for offline use (network first, so online is always fresh). A page never opened
-// falls back to the offline page. Built by app/serwist/[path]/route.ts.
+// D95 / PRD §12: the service worker. It precaches the app shell, the offline page, the device workout page (P4-05b),
+// the device run page (P4-06b) and the programme's exercise media, and keeps pages already visited for offline use
+// (network first, so online is always fresh). A page never opened falls back to the offline page. Built by app/serwist/[path]/route.ts.
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -18,9 +18,11 @@ const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST ?? [
     { url: '/offline', revision: 'dev' },
     { url: '/train/device', revision: 'dev' },
+    { url: '/train/run/device', revision: 'dev' },
   ],
-  // P4-05b: `/train/device?session=<id>` is the one precached page for every session started on the device.
-  precacheOptions: { ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^session$/] },
+  // P4-05b: `/train/device?session=<id>` is the one precached page for every session started on the device, and
+  // P4-06b: `/train/run/device?date=<day>` the one for every run logged on it.
+  precacheOptions: { ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^session$/, /^date$/] },
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,

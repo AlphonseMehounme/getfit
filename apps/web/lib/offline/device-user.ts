@@ -32,3 +32,8 @@ export function forgetDeviceUser(): void {
 export const DEVICE_WORKOUT_PATH = '/train/device';
 export const deviceWorkoutHref = (sessionId: string) =>
   `${DEVICE_WORKOUT_PATH}?session=${encodeURIComponent(sessionId)}`;
+
+/** P4-06b: the device run page, to log a run with no connection; `?date=` pre-fills the day, as on the run form. */
+export const DEVICE_RUN_PATH = '/train/run/device';
+export const deviceRunHref = (date?: string) =>
+  `${DEVICE_RUN_PATH}${date ? `?date=${encodeURIComponent(date)}` : ''}`;
