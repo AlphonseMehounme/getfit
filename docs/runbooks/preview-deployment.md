@@ -33,6 +33,9 @@ You need the Supabase CLI from this repository (`pnpm exec supabase …`), signe
    pnpm exec supabase migration list --remote        # every migration now has a "remote" timestamp
    ```
    Later schema changes are applied the same way, after their PR merges (AGENTS §6).
+   After the purge-job migration (`20261204090000_purge_job.sql`, P4-11, D94), check in the Supabase dashboard →
+   Integrations → Cron that the job `getfit-purge` exists, scheduled `0 3 * * *`. The migration enables pg_cron.
+   Its runs and the counts it purged are listed there (`cron.job_run_details`), counts only.
 3. **Check the hosted schema matches the migrations.** This needs Docker, because it builds a shadow database
    from `supabase/migrations`:
    ```sh
