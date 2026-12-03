@@ -1,6 +1,7 @@
 import {
   type Clock,
   instantAtLocalTime,
+  isFutureStart,
   type LocalDate,
   localDateAt,
   localTimeAt,
@@ -94,10 +95,15 @@ function linkOptionFor(
 }
 
 /** The run's start as an instant, from the local time typed in the user's zone (AGENTS §6). */
-function startOf(startedAt: string, timeZone: string) {
+function startOf(startedAt: string, timeZone: string, now: Date) {
   const { date, hours, minutes } = parseLocalStart(startedAt);
   const localDate = parseLocalDate(date);
-  return { localDate, at: instantAtLocalTime(localDate, hours, minutes, timeZone) };
+  const local = { date: localDate, hours, minutes };
+  return {
+    localDate,
+    at: instantAtLocalTime(localDate, hours, minutes, timeZone),
+    future: isFutureStart(local, timeZone, now),
+  };
 }
 
 /**
@@ -235,8 +241,8 @@ export async function logRun(
   const context = await runContext(client, clock);
   if (!context) return { ok: false, error: 'not_signed_in' };
   const now = clock.now();
-  const start = startOf(parsed.data.startedAt, context.timeZone);
-  if (start.at.getTime() > now.getTime()) return { ok: false, error: 'future_start' };
+  const start = startOf(parsed.data.startedAt, context.timeZone, now);
+  if (start.future) return { ok: false, error: 'future_start' };
   const fields = fieldsOf(parsed.data, start);
 
   const existing = await findRun(client, fields.id);
@@ -273,8 +279,8 @@ export async function editRun(
   if (!existing || existing.isBaseline || existing.deletedAt)
     return { ok: false, error: 'not_found' };
   const now = clock.now();
-  const start = startOf(parsed.data.startedAt, context.timeZone);
-  if (start.at.getTime() > now.getTime()) return { ok: false, error: 'future_start' };
+  const start = startOf(parsed.data.startedAt, context.timeZone, now);
+  if (start.future) return { ok: false, error: 'future_start' };
   const fields = fieldsOf(parsed.data, start);
   // D60: on the same day the link stays; on another day it is removed and offered again.
   const keep = existing.link && existing.localDate === fields.localDate ? existing.link : null;
@@ -305,7 +311,10 @@ export async function getRun(client: DbClient, id: string): Promise<RunRecord | 
   return run && !run.isBaseline && !run.deletedAt ? run : null;
 }
 
-/** What the run pages need about the user: units, and today's date and time in their zone (no hydration mismatch). */
+/**
+ * What the run pages need about the user: their ID (for the device's outbox), units and zone, and today's date and time
+ * in that zone (no hydration mismatch).
+ */
 export async function getRunFormContext(client: DbClient, clock: Clock) {
   const user = await getCurrentUser(client);
   if (!user) return null;
@@ -313,7 +322,9 @@ export async function getRunFormContext(client: DbClient, clock: Clock) {
   if (!profile) throw new Error('profile missing for signed-in user');
   const now = clock.now();
   return {
+    userId: user.id,
     units: profile.preferred_units,
+    timeZone: profile.timezone,
     date: localDateAt(now, profile.timezone),
     time: localTimeAt(now, profile.timezone),
   };

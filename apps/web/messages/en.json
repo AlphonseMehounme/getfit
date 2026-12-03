@@ -830,6 +830,18 @@
       "title": "The run could not be loaded",
       "body": "Check your connection, then try again.",
       "retry": "Try again"
+    },
+    "offline": {
+      "linkUnavailable": "Your week can’t be checked right now (you may be offline), so this run is saved on its own. Edit it once you’re back online to count it for the long run.",
+      "savedTitle": "Run saved",
+      "savedOnDevice": "Saved on this device. It will sync as soon as you’re back online.",
+      "keptUnlinked": "This run is saved, but it doesn’t count for the long run: the long run could no longer be linked, for example because it was logged on another device.",
+      "notApplied": "This run was changed on another device later, so that version is kept.",
+      "viewRun": "View run",
+      "toToday": "Back to Today",
+      "deletedTitle": "Run deleted",
+      "deletedOnDevice": "Deleted on this device. It will sync as soon as you’re back online.",
+      "noticeTitle": "Synced, with a change"
     }
   },
   "Charts": {
