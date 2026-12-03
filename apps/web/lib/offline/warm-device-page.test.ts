@@ -18,6 +18,18 @@ describe('warmDevicePage (P4-05b, D90)', () => {
     ]);
   });
 
+  it('P4-06b: warms another device page when given its path', async () => {
+    const fetcher = vi.fn(
+      async (_url: string | URL | Request) =>
+        new Response('<script src="/_next/static/chunks/r.js"></script>'),
+    );
+    await warmDevicePage(fetcher as typeof fetch, '/train/run/device');
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      '/train/run/device',
+      '/_next/static/chunks/r.js',
+    ]);
+  });
+
   it('never throws, offline or when an asset fails', async () => {
     await expect(
       warmDevicePage(vi.fn(async () => Promise.reject(new TypeError('offline')))),

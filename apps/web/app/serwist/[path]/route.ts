@@ -18,6 +18,8 @@ export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } =
       { url: '/offline', revision: process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev' },
       // P4-05b · D90: the device workout page, for a session started offline.
       { url: '/train/device', revision: process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev' },
+      // P4-06b · D87: the device run page, to log a run with no connection.
+      { url: '/train/run/device', revision: process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev' },
     ],
   },
 );

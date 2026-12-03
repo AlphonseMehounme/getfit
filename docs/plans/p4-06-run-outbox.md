@@ -160,6 +160,23 @@ This is what P4-07's exit needs: "in airplane mode, open Today … and log a run
 
 About 300 lines of app code.
 
+### Changed in implementation (06b)
+
+- **A later day's question is asked as of that day.** Asked now, a day still ahead always answers "not open yet",
+  because a run can't be logged before its day. A user who opened Today on Thursday and logged Sunday's run offline
+  would then never be offered the link. So `getRunKit` asks today and earlier days now, and a later day at noon on
+  that day. The server asks again on sync. The DB test compares each day with `getRunLinkOption` asked the same way.
+- **Units are read once.** The run context carries the profile's units, so the kit needs no second profile read.
+- **Progress keeps its plain link.** Progress isn't among the pages kept for offline use (D95), so its "Log a run"
+  empty-state link stays a server link. Today and Train use `RunEntryLink`, which opens the device page when the
+  browser reports being offline.
+- **The precache ignores `?date=`**, as it ignores `?session=` for the device workout page.
+- **A tap before the cached Today is interactive** follows the plain link, so offline it reaches the offline page.
+  The E2E test waits until the page is interactive. A real user sees the offline page with its way back, and taps
+  again.
+- **E2E helpers.** `workerReady`, `storedCount` and `devicePageReady` move to `e2e/support/offline.ts`, shared by the
+  workout and run offline specs.
+
 ## Rules
 
 D2, D14, D33, D59, D60, D61, D87, D89, D91, D102, D103, D104, BR-6, BR-20 to BR-23, AGENTS §5.3 (the kit and the

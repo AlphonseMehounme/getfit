@@ -2,6 +2,7 @@ import { type Page } from '@playwright/test';
 import { expect, test, testIpHeaders } from './support/test';
 import en from '../apps/web/messages/en.json' with { type: 'json' };
 import { logIn } from './support/auth-flow';
+import { devicePageReady, storedCount, workerReady } from './support/offline';
 import {
   deviceSetSlots,
   logEverySet,
@@ -18,55 +19,13 @@ import {
 
 test.use({ locale: 'en-US', timezoneId: 'Europe/Paris' });
 
-/** Waits until the service worker is active and controls the page (it precaches the device page on install). */
-const workerReady = (page: Page) =>
-  page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller) {
-      await new Promise((resolve) =>
-        navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }),
-      );
-    }
-  });
-
-/** The start kits Today kept in this user's device store. */
-const storedKits = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<number>((resolve) => {
-        const userId = localStorage.getItem('getfit-user');
-        if (!userId) return resolve(0);
-        const open = indexedDB.open(`getfit-${userId}`);
-        open.onerror = () => resolve(0);
-        open.onsuccess = () => {
-          const db = open.result;
-          if (!db.objectStoreNames.contains('startKits')) return (db.close(), resolve(0));
-          const count = db.transaction('startKits').objectStore('startKits').count();
-          count.onsuccess = () => (db.close(), resolve(count.result));
-          count.onerror = () => (db.close(), resolve(0));
-        };
-      }),
-  );
-
-/** Whether every asset the precached device page references is in a cache (Today fetches them, P4-05b). */
-const devicePageReady = (page: Page) =>
-  page.evaluate(async () => {
-    const shell = await caches.match('/train/device', { ignoreSearch: true });
-    if (!shell) return false;
-    const assets = new Set(
-      (await shell.text()).match(/\/_next\/static\/[^"'\s\\)]+\.(?:js|css)/g) ?? [],
-    );
-    for (const asset of assets) if (!(await caches.match(asset))) return false;
-    return assets.size > 0;
-  });
-
 /** Signs up on Monday of week 1, opens Today through the service worker, then goes offline and reopens it. */
 async function offlineOnToday(page: Page) {
   const credentials = await startOnMonday(page);
   await workerReady(page);
   await page.reload();
-  await expect.poll(() => storedKits(page)).toBe(3);
-  await expect.poll(() => devicePageReady(page)).toBe(true);
+  await expect.poll(() => storedCount(page, 'startKits')).toBe(3);
+  await expect.poll(() => devicePageReady(page, '/train/device')).toBe(true);
   await page.context().setOffline(true);
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Hello, Alex' })).toBeVisible();
