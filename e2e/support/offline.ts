@@ -1,4 +1,4 @@
-import { type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 // P4-05b / P4-06b: helpers for the offline specs.
 
@@ -44,3 +44,12 @@ export const devicePageReady = (page: Page, path: string) =>
     for (const asset of assets) if (!(await caches.match(asset))) return false;
     return assets.size > 0;
   }, path);
+
+/**
+ * Waits until a link of a page served from the cache is interactive (React has hydrated it). Before that, a tap is a
+ * plain link, which offline reaches the offline page (P4-06b).
+ */
+export const interactive = (locator: Locator) =>
+  expect
+    .poll(() => locator.evaluate((el) => Object.keys(el).some((k) => k.startsWith('__reactProps'))))
+    .toBe(true);

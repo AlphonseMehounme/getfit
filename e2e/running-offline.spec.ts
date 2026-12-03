@@ -1,7 +1,7 @@
 import { type Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import en from '../apps/web/messages/en.json' with { type: 'json' };
-import { devicePageReady, storedCount, workerReady } from './support/offline';
+import { devicePageReady, interactive, storedCount, workerReady } from './support/offline';
 import { setNow, startOnMonday } from './support/workout-flow';
 
 // P4-06a · D87 / D89 / BR-6: the run form, edit and delete through the device's outbox. The form is opened online,
@@ -139,11 +139,7 @@ test('P4-06b: offline from the start, Log run opens the device page, and the run
   await expect(page.getByRole('heading', { level: 1, name: 'Hello, Alex' })).toBeVisible();
   // The link chooses the device page once the cached Today is interactive (a tap before that is a plain link).
   const logRun = page.getByRole('link', { name: en.Today.action.logRun });
-  await expect
-    .poll(() =>
-      logRun.evaluate((el) => Object.keys(el).some((key) => key.startsWith('__reactProps'))),
-    )
-    .toBe(true);
+  await interactive(logRun);
   await logRun.click();
   await expect(page).toHaveURL('/train/run/device?date=2026-11-29');
 
