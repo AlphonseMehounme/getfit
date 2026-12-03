@@ -134,6 +134,18 @@
       "syncing": "Syncing…",
       "anyway": "Log out anyway",
       "failed": "They couldn’t be synced. Check your connection and try again. If you log out anyway, they stay on this device until you log back in."
+    },
+    "data": {
+      "title": "Your data",
+      "body": "Download everything you’ve logged and set in GetFit: your profile, programme, workouts and sets, runs, measurements, tests and weekly reviews. One ZIP file, with a JSON file and a CSV file for each kind of record.",
+      "action": "Download my data",
+      "preparing": "Preparing your data…",
+      "doneTitle": "Download started",
+      "done": "Your data is being saved to this device.",
+      "failedTitle": "Your data couldn’t be downloaded",
+      "offline": "Downloading your data needs a connection. Try again once you’re back online.",
+      "rateLimited": "You’ve downloaded your data several times in the last hour. Try again later.",
+      "error": "Something went wrong. Please try again in a moment."
     }
   },
   "States": {

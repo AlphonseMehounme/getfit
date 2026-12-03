@@ -134,6 +134,18 @@
       "syncing": "Synchronisation…",
       "anyway": "Se déconnecter quand même",
       "failed": "Impossible de les synchroniser. Vérifie ta connexion et réessaie. Si tu te déconnectes quand même, elles restent sur cet appareil jusqu’à ta prochaine connexion."
+    },
+    "data": {
+      "title": "Tes données",
+      "body": "Télécharge tout ce que tu as enregistré et réglé dans GetFit : ton profil, ton programme, tes séances et leurs séries, tes courses, tes mesures, tes tests et tes bilans de la semaine. Un seul fichier ZIP, avec un fichier JSON et un fichier CSV pour chaque type de données.",
+      "action": "Télécharger mes données",
+      "preparing": "Préparation de tes données…",
+      "doneTitle": "Téléchargement lancé",
+      "done": "Tes données sont en cours d’enregistrement sur cet appareil.",
+      "failedTitle": "Tes données n’ont pas pu être téléchargées",
+      "offline": "Le téléchargement de tes données nécessite une connexion. Réessaie une fois de nouveau en ligne.",
+      "rateLimited": "Tu as téléchargé tes données plusieurs fois au cours de la dernière heure. Réessaie plus tard.",
+      "error": "Une erreur s’est produite. Réessaie dans un instant."
     }
   },
   "States": {
