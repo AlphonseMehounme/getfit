@@ -11,6 +11,7 @@ import {
 import { LibraryShortcut } from '@/components/library/library-shortcut';
 import { BaselinesSummary } from '@/components/profile/baselines-summary';
 import { InstallApp } from '@/components/profile/install-app';
+import { DownloadData } from '@/components/profile/download-data';
 import { Field, ProfileSection } from '@/components/profile/profile-section';
 import { SignOutButton } from '@/components/profile/sign-out-button';
 import { Notice } from '@/components/ui/notice';
@@ -102,6 +103,10 @@ export default async function ProfilePage({
       </ProfileSection>
       <LibraryShortcut />
       <InstallApp />
+      {/* P4-09 · D92: the data export (PRD §6.1). */}
+      <ProfileSection id="data" title={t('data.title')}>
+        <DownloadData />
+      </ProfileSection>
       <ProfileSection id="account" title={t('account')}>
         <dl className="grid gap-3">
           <Field label={t('email')}>
