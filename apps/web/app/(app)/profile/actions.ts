@@ -9,6 +9,7 @@ import { defaultLocale, isLocale } from '@/lib/i18n/config';
 import { setLocaleCookie } from '@/lib/i18n/locale-cookie';
 import { isOnboardingStep } from '@/lib/onboarding/steps';
 import type { StepActionResult } from '@/lib/onboarding/use-step-submit';
+import { isSecureCookieEnv } from '@/lib/supabase/cookie-options';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { THEME_COOKIE, THEME_COOKIE_MAX_AGE_S } from '@/lib/theme';
 import { getRequestClock } from '@/server/request-clock';
@@ -97,6 +98,10 @@ export async function savePreferencesAction(values: unknown): Promise<StepAction
       path: '/',
       maxAge: THEME_COOKIE_MAX_AGE_S,
       sameSite: 'lax',
+      // P4-14 · D99: read on the server only (the layout renders the theme), so never by scripts; HTTPS only in
+      // production.
+      httpOnly: true,
+      secure: isSecureCookieEnv(),
     });
   redirect(savedPath('preferences'));
 }

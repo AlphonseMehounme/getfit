@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { type NextRequest, NextResponse } from 'next/server';
 import { isPublicPath, loginUrlFor, PATHNAME_HEADER } from '@/lib/auth/paths';
+import { sessionCookieOptions } from '@/lib/supabase/cookie-options';
 import { supabaseEnv } from '@/lib/supabase/env';
 
 // Runs before anything renders: refreshes the Supabase session cookie and keeps anonymous visitors
@@ -12,6 +13,8 @@ export async function proxy(request: NextRequest) {
   const { url, publishableKey } = supabaseEnv();
 
   const supabase = createServerClient(url, publishableKey, {
+    // P4-14 · D99: the refreshed session cookie keeps the same flags as the server client's.
+    cookieOptions: sessionCookieOptions(),
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (cookiesToSet, headers) => {

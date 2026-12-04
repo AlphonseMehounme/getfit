@@ -64,6 +64,9 @@ export default defineConfig({
         'apps/web/server/config/app-origin.ts',
         // P4-13: the version sent with feedback (D108).
         'apps/web/server/config/app-version.ts',
+        // P4-14: the security headers and cookie options (D99).
+        'apps/web/server/config/security-headers.ts',
+        'apps/web/lib/supabase/cookie-options.ts',
         'apps/web/lib/format/**/*.ts',
         'apps/web/lib/validation/**/*.ts',
         // P2-07: onboarding flow.

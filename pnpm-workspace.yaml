@@ -4,3 +4,8 @@ packages:
 allowBuilds:
   '@parcel/watcher': false
   '@swc/core': false
+# P4-14 · D99: security patches for build and dev tools, within the same major (AGENTS §2: no major upgrades here).
+overrides:
+  'cross-spawn@>=7.0.0 <7.1.0': 7.1.0
+  'zod@>=4.0.0 <4.6.6': 4.6.7
+  'glob@>=13.0.0 <13.0.7': 13.0.7

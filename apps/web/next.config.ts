@@ -4,6 +4,7 @@ import type { NextConfig } from 'next';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { assertNoTestClockInBuild } from './server/clock';
+import { securityHeaders } from './server/config/security-headers';
 import { assertRateLimitSecretInBuild } from './server/rate-limit';
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
@@ -11,6 +12,8 @@ const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   transpilePackages: ['@getfit/domain'],
+  // P4-14 · D99: the security headers, on every route (pages, API routes, the service worker).
+  headers: async () => [{ source: '/:path*', headers: securityHeaders() }],
 };
 
 // PRD §12: Sentry. Source maps upload only when SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT are set
