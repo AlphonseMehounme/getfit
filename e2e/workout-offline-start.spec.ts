@@ -1,7 +1,7 @@
 import { type Page } from '@playwright/test';
 import { expect, test, testIpHeaders } from './support/test';
 import en from '../apps/web/messages/en.json' with { type: 'json' };
-import { logIn } from './support/auth-flow';
+import { expectNoAxeViolations, logIn } from './support/auth-flow';
 import { devicePageReady, interactive, storedCount, workerReady } from './support/offline';
 import {
   deviceSetSlots,
@@ -41,6 +41,8 @@ async function startAndLogTwoSets(page: Page) {
   await expect(page).toHaveURL(/\/train\/device\?session=[0-9a-f-]{36}$/);
   await expect(page.getByRole('heading', { level: 1, name: strengthA.en.title })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Pull-up' })).toBeVisible();
+  // P4-16 · D98: the device workout page is axe clean too.
+  await expectNoAxeViolations(page);
   for (const set of ['Set 1', 'Set 2']) {
     await setRow(page, set).getByRole('button', { name: en.Workout.doneAsPlanned }).click();
     await expect(page.getByRole('main').getByText(`${set}: done, 6 reps`)).toBeAttached();

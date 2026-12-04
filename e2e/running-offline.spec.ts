@@ -1,6 +1,7 @@
 import { type Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import en from '../apps/web/messages/en.json' with { type: 'json' };
+import { expectNoAxeViolations } from './support/auth-flow';
 import { devicePageReady, interactive, storedCount, workerReady } from './support/offline';
 import { setNow, startOnMonday } from './support/workout-flow';
 
@@ -146,6 +147,8 @@ test('P4-06b: offline from the start, Log run opens the device page, and the run
   // D33: the kit asks the question the server would.
   const question = page.getByRole('group', { name: LINK_QUESTION });
   await expect(question).toBeVisible();
+  // P4-16 · D98: the device run page is axe clean too.
+  await expectNoAxeViolations(page);
   await typeRun(page, '10.84', '1', '19', '30');
   await question.getByText(en.Run.link.yes).click();
   await saveRun(page);
