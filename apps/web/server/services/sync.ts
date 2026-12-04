@@ -1,6 +1,7 @@
 import { type Clock, clientTimeCheck, fixedClock, parseInstant } from '@getfit/domain';
 import { z } from 'zod';
 import type { SyncRequest, SyncResult, SyncWrite, WriteKind } from '@/lib/offline/protocol';
+import { reportAlert } from '@/lib/observability/alerts';
 import { type Track, track } from '@/lib/observability/analytics';
 import type { DbClient } from '@/server/db/client';
 import {
@@ -61,7 +62,7 @@ async function apply(client: DbClient, write: SyncWrite, at: Date, serverNow: Da
   return APPLY[write.kind](client, write.payload, fixedClock(at));
 }
 
-/** D91 / D103: keeps what was not applied, and reports conflicts with IDs only. */
+/** D91 / D103 / D97: keeps what was not applied, and reports it with IDs only. */
 async function keep(
   client: DbClient,
   userId: string,
@@ -89,6 +90,8 @@ async function keep(
       reason: outcome.reason ?? null,
       ...k,
     });
+    // D97: every write kept apart is an alert, with the write's kind and ID only.
+    reportAlert('sync_conflict', { outcome: k.status, write_kind: write.kind, write_id: write.id });
     if (k.status === 'conflict' && k.record) {
       await trackEvent(
         {

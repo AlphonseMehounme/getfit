@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
-import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { resolveExerciseMedia } from '@/lib/media/resolve';
+import { reportAlert } from '@/lib/observability/alerts';
 import { expectNoAxeViolations, renderWithIntl } from '@/test/render';
 import { ExerciseMedia } from './exercise-media';
+
+vi.mock('@/lib/observability/alerts', () => ({ reportAlert: vi.fn() }));
 
 const CATEGORIES = ['upper', 'lower', 'core', 'recovery', 'mobility', 'running'] as const;
 
@@ -16,6 +19,45 @@ describe('ExerciseMedia', () => {
     expect(img.getAttribute('width')).toBe('99');
     expect(img.getAttribute('height')).toBe('78');
     await expectNoAxeViolations(container);
+  });
+
+  it('PRD §8 / D97: an image that fails to load shows the category fallback, reported once', async () => {
+    vi.mocked(reportAlert).mockClear();
+    const media = resolveExerciseMedia('pull-up', 'upper', 'en');
+    const { container } = renderWithIntl(<ExerciseMedia media={media} exerciseName="Pull-up" />);
+    fireEvent.error(container.querySelector('img')!);
+    expect(screen.getByRole('img', { name: 'Pull-up: illustration coming soon' })).toBeTruthy();
+    expect(container.querySelector('img')).toBeNull();
+    expect(reportAlert).toHaveBeenCalledExactlyOnceWith('media_missing', {
+      reason: 'load_failed',
+      slug: 'pull-up',
+    });
+    await expectNoAxeViolations(container);
+  });
+
+  it('an image that failed before the page was interactive is caught too', () => {
+    const proto = HTMLImageElement.prototype;
+    const stubs = { complete: true, naturalWidth: 0, currentSrc: '/media/exercises/pull-up.jpg' };
+    for (const [key, value] of Object.entries(stubs)) {
+      Object.defineProperty(proto, key, { configurable: true, get: () => value });
+    }
+    try {
+      vi.mocked(reportAlert).mockClear();
+      renderWithIntl(
+        <ExerciseMedia
+          media={resolveExerciseMedia('pull-up', 'upper', 'en')}
+          exerciseName="Pull-up"
+        />,
+      );
+      expect(screen.getByRole('img', { name: 'Pull-up: illustration coming soon' })).toBeTruthy();
+      expect(reportAlert).toHaveBeenCalledExactlyOnceWith('media_missing', {
+        reason: 'load_failed',
+        slug: 'pull-up',
+      });
+    } finally {
+      for (const key of Object.keys(stubs))
+        delete (proto as unknown as Record<string, unknown>)[key];
+    }
   });
 
   it('D18 / D27: chin-up shows its category fallback, never the pull-up image', async () => {

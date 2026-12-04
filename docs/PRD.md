@@ -6,7 +6,7 @@ GetFit is a responsive web app and PWA that unifies strength training and runnin
 
 ## 0. Document control
 
-**Version:** 2.26 (D108 added, 4 Dec 2026; D107 added, 4 Dec 2026; D105–D106 added, 4 Dec 2026; D102–D104 added, 25 Nov 2026; D101 added, 25 Nov 2026; D81–D100 added for Phase 4, 22 Nov 2026; D79–D80 added, 22 Nov 2026; D77–D78 added, 22 Nov 2026; D76 added, 21 Nov 2026; D64–D75 added for Phase 3, 21 Nov 2026; D63 added, 20 Nov 2026; D62 added, 20 Nov 2026; D59–D61 added, 20 Nov 2026; D58 added, 19 Nov 2026; D57 added, 19 Nov 2026; D56 added, 19 Nov 2026; D54–D55 added, 19 Nov 2026; D51–D53 added, 19 Nov 2026; D49–D50 added, 18 Nov 2026; D46–D48 added, 18 Nov 2026; D44–D45 added, 18 Nov 2026; D42–D43 added, 18 Nov 2026; D33–D41 added for Phase 2, 18 Nov 2026; D31–D32 added, 17 Nov 2026; D30 added, 17 Nov 2026; D20–D29 added for Phase 1, 16 Nov 2026) · **Status:** Approved for build · **Supersedes:** PRD v1 (initial product definition) · **Working name:** GetFit App
+**Version:** 2.27 (D109 added, 4 Dec 2026; D108 added, 4 Dec 2026; D107 added, 4 Dec 2026; D105–D106 added, 4 Dec 2026; D102–D104 added, 25 Nov 2026; D101 added, 25 Nov 2026; D81–D100 added for Phase 4, 22 Nov 2026; D79–D80 added, 22 Nov 2026; D77–D78 added, 22 Nov 2026; D76 added, 21 Nov 2026; D64–D75 added for Phase 3, 21 Nov 2026; D63 added, 20 Nov 2026; D62 added, 20 Nov 2026; D59–D61 added, 20 Nov 2026; D58 added, 19 Nov 2026; D57 added, 19 Nov 2026; D56 added, 19 Nov 2026; D54–D55 added, 19 Nov 2026; D51–D53 added, 19 Nov 2026; D49–D50 added, 18 Nov 2026; D46–D48 added, 18 Nov 2026; D44–D45 added, 18 Nov 2026; D42–D43 added, 18 Nov 2026; D33–D41 added for Phase 2, 18 Nov 2026; D31–D32 added, 17 Nov 2026; D30 added, 17 Nov 2026; D20–D29 added for Phase 1, 16 Nov 2026) · **Status:** Approved for build · **Supersedes:** PRD v1 (initial product definition) · **Working name:** GetFit App
 
 ### What changed from v1
 
@@ -130,6 +130,7 @@ GetFit is a responsive web app and PWA that unifies strength training and runnin
 | D106 | Minimum age | GetFit is for people aged 15 and over (France's age of digital consent). The terms state it; sign-up does not ask for an age. | 4 Dec 2026 |
 | D107 | Withdrawing health-data consent | Profile shows when consent (D105) was given, with "Withdraw". After a confirmation, the consent is cleared, every weight measurement is soft-deleted (purged by D94), and every weekly review's scales and pain answers are cleared and its weight unlinked. Strength tests, runs, workouts and notes are kept. Data saved before D105 is kept, and consent is asked at the next entry. | 4 Dec 2026 |
 | D108 | Feedback details | The screen list for D82 is Today, Programme, Workout, Run log, Progress, Weekly review, Exercise library, Profile and settings, Onboarding, and Other. The app version is the deployment's commit (the first 7 characters of `VERCEL_GIT_COMMIT_SHA`, `dev` locally), set on the server. Sending is limited to 10 messages an hour per user, like D86's limits. Feedback is kept until the account is deleted, as the privacy policy says. A sent message is final. | 4 Dec 2026 |
+| D109 | Abandonment is derived in PostHog | No `workout_abandoned` event is sent. The abandonment rate (PRD §2) is the drop-off of a PostHog funnel from `workout_started` to `workout_completed` (completed or partial) with a 24-hour conversion window, so users who never come back are counted, with no scheduled job and no service key in a request path (AGENTS §5.5). The insight is described in `docs/runbooks/alerts.md`. | 4 Dec 2026 |
 
 ## 1. Vision, principles and users
 
@@ -170,7 +171,7 @@ A user can: create an account and profile; set goals; start the 8-week programme
 | Weekly active users | Distinct users with at least one logged session or weekly review in a Monday–Sunday week | `workout_completed`, `running_session_logged`, `weekly_review_completed` |
 | Weekly adherence | Completed scheduled sessions ÷ scheduled training sessions in the week (rest days excluded; partial counts as 0.5) | Schedule engine + sessions |
 | Logging completion rate | Sessions completed ÷ sessions started | `workout_started`, `workout_completed` |
-| Abandonment rate | Sessions started and not saved within 24 h ÷ sessions started | `workout_abandoned` |
+| Abandonment rate | Sessions started and not saved within 24 h ÷ sessions started | `workout_started`, `workout_completed` (a 24 h PostHog funnel, D109) |
 | 4- and 8-week retention | Share of users active in week 4 and week 8 after `programme_started` | `programme_started` + activity |
 | Programme completion | Share of users reaching week 8 with adherence ≥ 60% over the programme | Schedule engine |
 | Progress review return | Share of weekly actives who open the Progress page | `progress_viewed` |
@@ -758,7 +759,7 @@ Target WCAG 2.2 AA: full keyboard navigation; visible focus; labels on every con
 
 ### Observability and analytics
 
-- **Events:** `account_created`, `onboarding_completed`, `programme_started`, `workout_started`, `workout_completed`, `workout_abandoned`, `running_session_logged`, `weekly_review_completed`, `programme_completed`, `progress_viewed`, `session_rescheduled`, `sync_conflict`. Properties carry IDs and counts only.
+- **Events:** `account_created`, `onboarding_completed`, `programme_started`, `workout_started`, `workout_completed`, `running_session_logged`, `weekly_review_completed`, `programme_completed`, `progress_viewed`, `session_rescheduled`, `sync_conflict`. Properties carry IDs and counts only.
 - **Monitoring alerts:** failed workout saves, auth errors, sync conflicts and failures, missing media (fallback shown), dashboard p75 load over 1.5 s.
 - Events are added with each feature, not at the end.
 

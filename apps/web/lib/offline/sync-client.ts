@@ -1,3 +1,4 @@
+import { reportAlert } from '@/lib/observability/alerts';
 import type { OfflineDb } from './db';
 import {
   type OutboxStatus,
@@ -46,10 +47,18 @@ export function createSyncClient({ db, send, onStatus, onNotice, onSettled }: Sy
       try {
         results = syncResponseSchema.parse(await send({ writes: batch.map(toSyncWrite) })).results;
       } catch {
-        await recordFailure(
+        const reached = await recordFailure(
           db,
           batch.map((entry) => entry.seq!),
         );
+        // D97: a write the device gives up on ("Not synced") is reported once, with its kind and ID only.
+        for (const write of reached) {
+          reportAlert('sync_failed', {
+            where: 'device',
+            write_kind: write.kind,
+            write_id: write.id,
+          });
+        }
         break;
       }
       const answered = await settle(db, results);
