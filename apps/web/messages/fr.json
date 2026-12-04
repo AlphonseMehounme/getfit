@@ -72,6 +72,7 @@
   "Profile": {
     "title": "Profil",
     "account": "Compte",
+    "legal": "Informations légales",
     "email": "E-mail",
     "language": "Langue",
     "timeZone": "Fuseau horaire",
@@ -1211,5 +1212,166 @@
     "saved": "Enregistré sur cet appareil",
     "failed": "Non synchronisé",
     "retry": "Réessayer"
+  },
+  "Legal": {
+    "updated": "Dernière mise à jour : {date}",
+    "links": {
+      "label": "Informations légales",
+      "privacy": "Politique de confidentialité",
+      "terms": "Conditions d’utilisation"
+    },
+    "signUp": "En créant un compte, tu acceptes les <terms>conditions d’utilisation</terms> et tu confirmes avoir lu la <privacy>politique de confidentialité</privacy>.",
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "intro": "GetFit est une application d’entraînement qui réunit renforcement musculaire et course à pied. Cette politique explique quelles données sont traitées, pourquoi, par qui, combien de temps, et comment exercer tes droits.",
+      "sections": {
+        "controller": {
+          "title": "Responsable du traitement",
+          "p1": "Le responsable du traitement est {name}, éditeur de GetFit. Pour toute question ou demande sur tes données : <mail>{email}</mail>."
+        },
+        "data": {
+          "title": "Les données traitées",
+          "items": {
+            "account": "Compte : ton adresse e-mail et ton mot de passe, que le prestataire d’authentification ne conserve que sous une forme chiffrée irréversible.",
+            "profile": "Profil : prénom, année de naissance, taille, unités, langue, fuseau horaire, niveau d’expérience, objectifs, matériel, disponibilités et durée de séance préférée.",
+            "training": "Entraînement : ton programme, les changements de date et les séances passées, tes séances et leurs séries (répétitions, durées, charge, répétitions en réserve), tes courses (date, distance, durée, effort, parcours, notes), tes tests de départ et tes re-tests.",
+            "health": "Santé : ton poids et, dans le bilan de la semaine, ta fatigue, tes courbatures, ton sommeil, ta motivation et une éventuelle douleur (zone et note facultative).",
+            "technical": "Données techniques : adresse IP et type de navigateur, utilisés pour la sécurité et pour corriger les erreurs. L’adresse IP n’est jamais enregistrée en clair : les compteurs de tentatives n’en gardent qu’une empreinte chiffrée."
+          },
+          "p1": "Aucune localisation, aucune fréquence cardiaque, aucune donnée d’une autre application. Seules les valeurs que tu saisis sont enregistrées : l’application n’invente jamais de résultat."
+        },
+        "health": {
+          "title": "Tes données de santé",
+          "p1": "Ton poids et tes réponses au bilan de la semaine (fatigue, courbatures, sommeil, douleur) sont des données de santé. Elles sont facultatives : l’application fonctionne sans elles.",
+          "p2": "Elles ne sont traitées qu’avec ton consentement explicite, demandé avant ta première saisie. Tu peux le retirer à tout moment, en effaçant ces informations ou ton compte.",
+          "p3": "Elles ne sont jamais envoyées aux outils de statistiques ni de suivi des erreurs. GetFit ne pose aucun diagnostic et ne remplace pas l’avis d’un professionnel de santé."
+        },
+        "purposes": {
+          "title": "Pourquoi, et sur quelle base",
+          "items": {
+            "service": "Te fournir le service (ton programme, tes séances, tes progrès, la synchronisation entre tes appareils) et t’envoyer les e-mails du compte (confirmation, nouveau mot de passe) : l’exécution du contrat, c’est-à-dire les conditions d’utilisation (RGPD, art. 6.1.b).",
+            "security": "Protéger le service (limiter les tentatives répétées) et corriger les erreurs : l’intérêt légitime (art. 6.1.f).",
+            "analytics": "Mesurer l’usage de l’application pour l’améliorer, par exemple le nombre de séances terminées : l’intérêt légitime. Ces mesures ne contiennent que des identifiants techniques et des nombres, jamais ton nom, ton e-mail, tes notes ni tes données de santé.",
+            "health": "Tes données de santé : ton consentement explicite (art. 9.2.a)."
+          },
+          "p1": "Les recommandations de la semaine suivent des règles simples, affichées dans l’application, et restent des suggestions que tu acceptes ou refuses. Tes données ne sont ni vendues ni utilisées pour de la publicité."
+        },
+        "processors": {
+          "title": "Qui les traite",
+          "p1": "Ces prestataires traitent tes données pour le compte de GetFit, et uniquement pour cela :",
+          "items": {
+            "supabase": "Supabase : base de données et authentification, hébergées dans l’Union européenne.",
+            "vercel": "Vercel : hébergement de l’application, dans une région de l’Union européenne.",
+            "sentry": "Sentry : suivi des erreurs, hébergé dans l’Union européenne. Les rapports sont nettoyés et ne gardent que ton identifiant technique.",
+            "posthog": "PostHog : mesures d’usage, hébergées dans l’Union européenne, avec des identifiants et des nombres uniquement.",
+            "brevo": "Brevo : envoi des e-mails du compte, depuis la France."
+          },
+          "p2": "Vercel, Sentry et Supabase sont des sociétés établies hors de l’Union européenne. Si l’une d’elles accède à tes données depuis un autre pays, ce transfert est encadré par les clauses contractuelles types de la Commission européenne ou par le cadre de protection des données UE–États-Unis."
+        },
+        "retention": {
+          "title": "Combien de temps",
+          "items": {
+            "account": "Tes données sont conservées tant que ton compte existe. Quand tu le supprimes, elles sont toutes effacées aussitôt et définitivement.",
+            "deleted": "Un élément que tu supprimes, une course par exemple, est effacé définitivement 30 jours plus tard : ce délai permet de répercuter la suppression sur tes autres appareils.",
+            "conflicts": "Quand un même élément a été modifié sur deux appareils, la version écartée est gardée 30 jours, puis effacée.",
+            "limits": "Les compteurs de tentatives sont effacés dans la journée.",
+            "monitoring": "Les rapports d’erreurs sont gardés 90 jours au plus chez Sentry. Les mesures d’usage sont gardées chez PostHog selon la durée de l’offre utilisée ; à la suppression de ton compte, GetFit demande à PostHog d’effacer les tiennes."
+          }
+        },
+        "device": {
+          "title": "Cookies et stockage sur ton appareil",
+          "p1": "GetFit n’utilise que des traceurs strictement nécessaires à son fonctionnement, qui ne demandent pas ton consentement. Aucun cookie publicitaire ni de mesure d’audience.",
+          "items": {
+            "session": "Les cookies de session, pour rester connecté.",
+            "preferences": "Un cookie de langue et un cookie de thème (clair, sombre ou système), pour un an.",
+            "offline": "Le stockage du navigateur : une copie de la séance en cours, de tes courses récentes et des modifications pas encore synchronisées, pour enregistrer sans connexion, ainsi que le minuteur de repos et le réglage du son.",
+            "cache": "Le cache de l’application, pour l’ouvrir sans connexion."
+          },
+          "p2": "Ces données restent sur ton appareil. La suppression de ton compte les efface sur l’appareil utilisé."
+        },
+        "rights": {
+          "title": "Tes droits",
+          "p1": "Tu as un droit d’accès, de rectification, d’effacement, de limitation, de portabilité et d’opposition, et tu peux retirer ton consentement à tout moment.",
+          "items": {
+            "access": "Accès et portabilité : Profil, « Télécharger mes données » (un fichier ZIP, en JSON et en CSV).",
+            "rectify": "Rectification : Profil, où chaque réponse se modifie.",
+            "erase": "Effacement : Profil, « Supprimer le compte ».",
+            "other": "Toute autre demande : <mail>{email}</mail>. Une réponse t’est apportée dans un délai d’un mois."
+          },
+          "p2": "Tu peux aussi adresser une réclamation à la <cnil>CNIL</cnil>, ou à l’autorité de protection des données de ton pays."
+        },
+        "security": {
+          "title": "Sécurité",
+          "p1": "Les échanges sont chiffrés (HTTPS). Chaque utilisateur n’accède qu’à ses propres données, une règle appliquée par la base de données elle-même. Les tentatives répétées sont limitées."
+        },
+        "age": {
+          "title": "Âge minimum",
+          "p1": "GetFit s’adresse aux personnes de {age} ans et plus."
+        },
+        "changes": {
+          "title": "Modifications",
+          "p1": "Si cette politique change, la date ci-dessus est mise à jour. Un changement important t’est signalé avant de s’appliquer."
+        }
+      }
+    },
+    "terms": {
+      "title": "Conditions d’utilisation",
+      "intro": "Ces conditions encadrent l’utilisation de GetFit. En créant un compte, tu les acceptes. La façon dont tes données sont traitées est décrite dans la <privacy>politique de confidentialité</privacy>.",
+      "sections": {
+        "notice": {
+          "title": "Mentions légales",
+          "items": {
+            "publisher": "Éditeur : {name}. Directeur de la publication : {director}. Contact : <mail>{email}</mail>.",
+            "host": "Hébergeur : {hostName}, {hostAddress}."
+          }
+        },
+        "service": {
+          "title": "Le service",
+          "p1": "GetFit propose un programme d’entraînement structuré, renforcement musculaire et course à pied, le suivi de tes séances et de tes courses, tes progrès et un bilan de la semaine. Le service est gratuit pendant la version bêta.",
+          "p2": "GetFit est en version bêta : il est fourni en l’état, peut évoluer, et peut connaître des interruptions ou des erreurs. Tout est fait pour préserver tes données, et tu peux les télécharger à tout moment."
+        },
+        "health": {
+          "title": "Santé et sécurité",
+          "p1": "GetFit n’est pas un dispositif médical et ne donne pas de conseil médical. Le programme et les suggestions sont des informations générales d’entraînement.",
+          "p2": "Tu t’entraînes sous ta propre responsabilité. En cas de doute sur ta condition physique, demande l’avis d’un professionnel de santé avant de commencer. Arrête un mouvement qui fait mal, et demande l’avis d’un professionnel si la douleur est vive, persiste ou s’aggrave."
+        },
+        "account": {
+          "title": "Ton compte",
+          "items": {
+            "age": "Tu dois avoir au moins {age} ans.",
+            "accurate": "Les informations de ton compte doivent être exactes, et tu gardes ton mot de passe confidentiel.",
+            "personal": "Un compte est personnel : un compte par personne."
+          }
+        },
+        "use": {
+          "title": "Utilisation acceptable",
+          "p1": "Tu t’engages à ne pas perturber le service, à ne pas contourner ses limites ni ses protections, à ne pas chercher à accéder aux données d’autres personnes, et à ne pas l’utiliser à des fins illégales."
+        },
+        "content": {
+          "title": "Tes données",
+          "p1": "Les données que tu saisis t’appartiennent. Elles ne servent qu’à te fournir le service. Tu peux les télécharger ou supprimer ton compte à tout moment depuis ton Profil."
+        },
+        "ip": {
+          "title": "Propriété intellectuelle",
+          "p1": "L’application, ses textes, son programme et ses illustrations sont protégés. Tu peux les utiliser dans GetFit pour ton usage personnel, mais pas les copier ni les redistribuer."
+        },
+        "liability": {
+          "title": "Responsabilité",
+          "p1": "Dans les limites permises par la loi, l’éditeur n’est pas responsable des dommages indirects, ni des blessures liées à une pratique qui ne suit pas les consignes de sécurité. Rien dans ces conditions ne limite tes droits de consommateur, ni une responsabilité que la loi interdit d’exclure."
+        },
+        "end": {
+          "title": "Fin du service",
+          "p1": "Tu peux supprimer ton compte à tout moment. Un compte qui enfreint ces conditions peut être suspendu, après t’en avoir informé, sauf urgence. Si le service devait s’arrêter, tu serais prévenu à l’avance pour pouvoir télécharger tes données."
+        },
+        "changes": {
+          "title": "Modifications",
+          "p1": "Ces conditions peuvent évoluer. La date ci-dessus est alors mise à jour, et un changement important t’est signalé avant de s’appliquer."
+        },
+        "law": {
+          "title": "Droit applicable",
+          "p1": "Ces conditions sont régies par le droit français. En cas de désaccord, écris d’abord à <mail>{email}</mail>. À défaut de solution amiable, les tribunaux français sont compétents, sous réserve des règles qui protègent les consommateurs."
+        }
+      }
+    }
   }
 }

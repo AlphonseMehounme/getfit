@@ -9,7 +9,7 @@ import { signUpAction } from '@/app/(auth)/actions';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
 import { FormField } from '@/components/ui/form-field';
-import { LOGIN_PATH } from '@/lib/auth/paths';
+import { LOGIN_PATH, PRIVACY_PATH, TERMS_PATH } from '@/lib/auth/paths';
 import {
   PASSWORD_MIN_LENGTH,
   type SignUpFormValues,
@@ -19,8 +19,11 @@ import {
 import type { AuthErrorKey } from '@/server/services/auth-errors';
 import { CheckInbox } from './check-inbox';
 
+const legalLink = 'text-accent font-medium underline underline-offset-4';
+
 export function SignUpForm() {
   const t = useTranslations('Auth');
+  const tLegal = useTranslations('Legal');
   const locale = useLocale();
   const [serverError, setServerError] = useState<AuthErrorKey>();
   const [sentTo, setSentTo] = useState<string>();
@@ -66,6 +69,21 @@ export function SignUpForm() {
         error={fieldError(errors.password?.message)}
         {...register('password')}
       />
+      {/* D85: the terms and the privacy policy, before the account is created. */}
+      <p className="text-muted text-sm">
+        {tLegal.rich('signUp', {
+          terms: (chunks) => (
+            <Link href={TERMS_PATH} className={legalLink}>
+              {chunks}
+            </Link>
+          ),
+          privacy: (chunks) => (
+            <Link href={PRIVACY_PATH} className={legalLink}>
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
       <Button type="submit" width="full" disabled={isSubmitting}>
         {isSubmitting ? t('pending') : t('signUp.submit')}
       </Button>
