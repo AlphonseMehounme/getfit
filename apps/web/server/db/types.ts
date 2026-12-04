@@ -1279,6 +1279,7 @@ export type Database = {
       is_known_time_zone: { Args: { tz: string }; Returns: boolean };
       owns_user_programme: { Args: { target: string }; Returns: boolean };
       owns_workout_session: { Args: { target: string }; Returns: boolean };
+      purge_expired: { Args: { p_now?: string }; Returns: Json };
     };
     Enums: {
       app_locale: 'fr' | 'en';
