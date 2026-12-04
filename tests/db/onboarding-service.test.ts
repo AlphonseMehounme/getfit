@@ -10,7 +10,7 @@ import {
   saveOnboardingStep,
 } from '../../apps/web/server/services/onboarding';
 import { getToday } from '../../apps/web/server/services/schedule';
-import { anonClient, createTestUser, type TestUser } from './helpers';
+import { anonClient, createTestUser, type TestUser, giveHealthConsent } from './helpers';
 
 // P2-06 · onboarding service against local Supabase (PRD §6.2, BR-26, D36, D51–D53). Time is injected (ADR 0002).
 
@@ -25,6 +25,7 @@ afterAll(async () => {
 
 async function newUser() {
   const user = await createTestUser({ metadata: { locale: 'en', timezone: 'Europe/Paris' } });
+  await giveHealthConsent(user);
   users.push(user);
   return user;
 }

@@ -18,7 +18,7 @@ import {
   logSet,
   startSession,
 } from '../../apps/web/server/services/workout';
-import { anonClient, connectDb, createTestUser, type TestUser } from './helpers';
+import { anonClient, connectDb, createTestUser, type TestUser, giveHealthConsent } from './helpers';
 
 // P4-10 · account deletion against local Supabase (PRD §6.1 AC, D88, D93): a user with rows in every user table is
 // deleted with the real service-role client; afterwards no row of theirs is left in any table, nor their auth user,
@@ -40,6 +40,7 @@ afterEach(() => {
 
 async function newUser(keep: boolean) {
   const user = await createTestUser({ metadata: { locale: 'en', timezone: 'Europe/Paris' } });
+  await giveHealthConsent(user);
   if (keep) users.push(user);
   return user;
 }

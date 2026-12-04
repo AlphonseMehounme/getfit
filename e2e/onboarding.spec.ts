@@ -124,6 +124,9 @@ test('all six steps filled: the recommendation notes the changed day, and baseli
 
   // BR-22 / D2: the reference run's pace and speed, computed as it is typed.
   await expect(page).toHaveURL('/onboarding/baselines');
+  // D105: the weight is health data, asked once the consent box is ticked.
+  await expect(page.getByLabel('Weight (kg)')).toHaveCount(0);
+  await page.getByRole('checkbox', { name: en.HealthConsent.label }).check();
   await page.getByLabel('Weight (kg)').fill('55');
   await page.getByLabel(en.Onboarding.baselines.maxPullUps).fill('10');
   await page.getByLabel(en.Onboarding.baselines.maxPushUps).fill('20');

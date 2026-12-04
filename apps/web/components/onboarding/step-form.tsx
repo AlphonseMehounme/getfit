@@ -69,6 +69,7 @@ export function StepForm({
         <BaselinesStep
           saved={savedBaselinesOf(view.baselines)}
           units={profile.preferred_units}
+          healthConsent={profile.health_data_consent_at !== null}
           actions={actions}
         />
       );

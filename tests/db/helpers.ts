@@ -78,3 +78,18 @@ export async function withRollback<T>(fn: (db: pg.Client) => Promise<T>): Promis
     await db.end();
   }
 }
+
+/**
+ * D105: records the user's consent to health data, as the checkbox does, for tests of other rules that store a weight
+ * or a check-in. tests/db/health-consent.test.ts covers the consent itself.
+ */
+export async function giveHealthConsent(user: { id: string }) {
+  const db = await connectDb();
+  try {
+    await db.query('update public.profiles set health_data_consent_at = now() where id = $1', [
+      user.id,
+    ]);
+  } finally {
+    await db.end();
+  }
+}

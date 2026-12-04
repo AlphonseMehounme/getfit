@@ -47,6 +47,8 @@ export default defineConfig({
         // P4-12: the legal texts (D85).
         'apps/web/lib/legal/**/*.ts',
         'apps/web/components/legal/**/*.tsx',
+        // P4-12b: consent to health data (D105).
+        'apps/web/components/consent/**/*.tsx',
         // P1-14: design-system components, tested with Testing Library and axe.
         'apps/web/components/ui/{card,skeleton,empty-state,error-state,week-strip}.tsx',
         'apps/web/components/ui/{dialog,sheet,toast,number-stepper,app-nav}.tsx',

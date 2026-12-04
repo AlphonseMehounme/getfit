@@ -162,6 +162,20 @@
       "deleting": "Suppression…",
       "offline": "La suppression de ton compte nécessite une connexion. Réessaie une fois de nouveau en ligne.",
       "failed": "Ton compte n’a pas pu être supprimé. Réessaie dans un instant."
+    },
+    "health": {
+      "title": "Données de santé",
+      "given": "Accord donné le {date}. GetFit enregistre ton poids et tes réponses au bilan de la semaine.",
+      "notGiven": "Pas d’accord donné. Il te sera demandé avant d’enregistrer ton poids ou de répondre au bilan de la semaine.",
+      "withdraw": "Retirer mon accord",
+      "dialogTitle": "Retirer ton accord ?",
+      "dialogBody": "Ton poids et tes réponses aux bilans de la semaine (fatigue, courbatures, sommeil, motivation, douleur) seront effacés. Tes séances, tes courses, tes tests et tes notes sont gardés. Tu pourras redonner ton accord plus tard.",
+      "cancel": "Annuler",
+      "confirm": "Retirer et effacer",
+      "withdrawing": "Effacement…",
+      "withdrawn": "Ton accord est retiré et tes données de santé sont effacées.",
+      "failed": "Une erreur s’est produite. Réessaie dans un instant.",
+      "offline": "Retirer ton accord nécessite une connexion. Réessaie une fois de nouveau en ligne."
     }
   },
   "States": {
@@ -1243,7 +1257,7 @@
         "health": {
           "title": "Tes données de santé",
           "p1": "Ton poids et tes réponses au bilan de la semaine (fatigue, courbatures, sommeil, douleur) sont des données de santé. Elles sont facultatives : l’application fonctionne sans elles.",
-          "p2": "Elles ne sont traitées qu’avec ton consentement explicite, demandé avant ta première saisie. Tu peux le retirer à tout moment, en effaçant ces informations ou ton compte.",
+          "p2": "Elles ne sont traitées qu’avec ton consentement explicite, demandé avant ta première saisie. Tu peux le retirer à tout moment depuis ton Profil : ton poids et tes réponses au bilan sont alors effacés.",
           "p3": "Elles ne sont jamais envoyées aux outils de statistiques ni de suivi des erreurs. GetFit ne pose aucun diagnostic et ne remplace pas l’avis d’un professionnel de santé."
         },
         "purposes": {
@@ -1373,5 +1387,10 @@
         }
       }
     }
+  },
+  "HealthConsent": {
+    "title": "Données de santé",
+    "body": "Ton poids et tes réponses au bilan de la semaine sont des données de santé. GetFit ne les enregistre qu’avec ton accord explicite ; sans lui, tout le reste fonctionne. <privacy>En savoir plus</privacy>",
+    "label": "J’accepte que GetFit enregistre mon poids et mes réponses au bilan de la semaine, qui sont des données de santé, pour suivre mes progrès et adapter mes recommandations. Je peux retirer cet accord à tout moment dans mon Profil."
   }
 }

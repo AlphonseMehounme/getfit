@@ -162,6 +162,20 @@
       "deleting": "Deleting…",
       "offline": "Deleting your account needs a connection. Try again once you’re back online.",
       "failed": "Your account couldn’t be deleted. Please try again in a moment."
+    },
+    "health": {
+      "title": "Health data",
+      "given": "Consent given on {date}. GetFit stores your weight and your weekly check-in answers.",
+      "notGiven": "No consent given. You'll be asked before you save your weight or answer the weekly check-in.",
+      "withdraw": "Withdraw consent",
+      "dialogTitle": "Withdraw your consent?",
+      "dialogBody": "Your weight and your weekly check-in answers (fatigue, soreness, sleep, motivation, pain) will be erased. Your workouts, runs, tests and notes are kept. You can give your consent again later.",
+      "cancel": "Cancel",
+      "confirm": "Withdraw and erase",
+      "withdrawing": "Erasing…",
+      "withdrawn": "Your consent is withdrawn and your health data is erased.",
+      "failed": "Something went wrong. Try again in a moment.",
+      "offline": "Withdrawing your consent needs a connection. Try again once you're back online."
     }
   },
   "States": {
@@ -1243,7 +1257,7 @@
         "health": {
           "title": "Your health data",
           "p1": "Your weight and your weekly-review answers (fatigue, soreness, sleep, pain) are health data. They are optional: the app works without them.",
-          "p2": "They are processed only with your explicit consent, asked before you first enter them. You can withdraw it at any time by deleting this information or your account.",
+          "p2": "They are processed only with your explicit consent, asked before you first enter them. You can withdraw it at any time from your Profile: your weight and your check-in answers are then erased.",
           "p3": "They are never sent to the analytics or error-monitoring tools. GetFit makes no diagnosis and does not replace the advice of a health professional."
         },
         "purposes": {
@@ -1373,5 +1387,10 @@
         }
       }
     }
+  },
+  "HealthConsent": {
+    "title": "Health data",
+    "body": "Your weight and your weekly check-in answers are health data. GetFit stores them only with your explicit consent; without it, everything else works. <privacy>Learn more</privacy>",
+    "label": "I agree that GetFit stores my weight and my weekly check-in answers, which are health data, to track my progress and adapt my recommendations. I can withdraw this at any time in my Profile."
   }
 }

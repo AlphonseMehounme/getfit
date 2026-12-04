@@ -38,6 +38,7 @@ import {
   updateProfile,
 } from '@/server/repositories/profiles';
 import { getCurrentUser } from './auth';
+import { allowsHealthData } from './health-consent';
 import { saveBaselines } from './onboarding-baselines';
 
 // PRD §6.2: six steps; only step 1 is required, and every later step can be skipped and finished from Settings
@@ -46,7 +47,8 @@ import { saveBaselines } from './onboarding-baselines';
 export type OnboardingStep =
   'profile' | 'goals' | 'experience' | 'equipment' | 'availability' | 'baselines';
 
-export type SaveStepResult = { ok: true } | { ok: false; error: 'invalid_input' | 'not_signed_in' };
+export type SaveStepResult =
+  { ok: true } | { ok: false; error: 'invalid_input' | 'not_signed_in' | 'consent_required' };
 
 interface Schema<T> {
   safeParse(input: unknown): { success: true; data: T } | { success: false };
@@ -57,7 +59,10 @@ async function run<T>(
   client: DbClient,
   schema: Schema<T>,
   input: unknown,
-  save: (userId: string, data: T) => Promise<{ ok: boolean } | void>,
+  save: (
+    userId: string,
+    data: T,
+  ) => Promise<{ ok: true } | { ok: false; error?: 'consent_required' } | void>,
 ): Promise<SaveStepResult> {
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: 'invalid_input' };
@@ -65,7 +70,8 @@ async function run<T>(
   if (!user) return { ok: false, error: 'not_signed_in' };
   const saved = await save(user.id, parsed.data);
   // A value the database refused as its last line (e.g. an unknown time zone) is invalid input too.
-  return saved && !saved.ok ? { ok: false, error: 'invalid_input' } : { ok: true };
+  if (saved && !saved.ok) return { ok: false, error: saved.error ?? 'invalid_input' };
+  return { ok: true };
 }
 
 export function saveOnboardingStep(
@@ -104,6 +110,11 @@ export function saveOnboardingStep(
       });
     case 'baselines':
       return run(client, baselinesStepSchema, input, async (userId, b) => {
+        // D105: storing a weight needs consent; leaving it out or clearing it doesn't.
+        const write = { storesHealthData: Boolean(b.weight), healthConsent: b.healthConsent };
+        if (!(await allowsHealthData(client, userId, write, clock.now()))) {
+          return { ok: false, error: 'consent_required' } as const;
+        }
         const profile = await findOnboardingProfile(client, userId);
         if (!profile) throw new Error('profile missing for signed-in user');
         await saveBaselines(client, { id: userId, timezone: profile.timezone }, b, clock.now());

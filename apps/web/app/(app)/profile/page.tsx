@@ -14,6 +14,7 @@ import { BaselinesSummary } from '@/components/profile/baselines-summary';
 import { InstallApp } from '@/components/profile/install-app';
 import { DeleteAccount } from '@/components/profile/delete-account';
 import { DownloadData } from '@/components/profile/download-data';
+import { HealthData } from '@/components/profile/health-data';
 import { Field, ProfileSection } from '@/components/profile/profile-section';
 import { SignOutButton } from '@/components/profile/sign-out-button';
 import { Notice } from '@/components/ui/notice';
@@ -24,7 +25,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { parseTheme, THEME_COOKIE } from '@/lib/theme';
 import { getAccount } from '@/server/services/account';
 import { getOnboarding } from '@/server/services/onboarding';
-import { deleteAccountAction, signOutAction } from './actions';
+import { deleteAccountAction, signOutAction, withdrawHealthConsentAction } from './actions';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Profile');
@@ -105,6 +106,13 @@ export default async function ProfilePage({
       </ProfileSection>
       <LibraryShortcut />
       <InstallApp />
+      {/* D105 / D107: consent to health data, and withdrawing it. */}
+      <ProfileSection id="health" title={t('health.title')}>
+        <HealthData
+          consentAt={profile.health_data_consent_at}
+          withdraw={withdrawHealthConsentAction}
+        />
+      </ProfileSection>
       {/* P4-09 · D92: the data export (PRD §6.1). */}
       <ProfileSection id="data" title={t('data.title')}>
         <DownloadData />

@@ -86,6 +86,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ weekSta
               weekStart={view.weekStart}
               stored={stored}
               units={view.units}
+              healthConsent={view.healthConsent}
               save={saveReviewAction}
             />
           ) : stored ? (

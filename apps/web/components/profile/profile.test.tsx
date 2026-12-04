@@ -26,6 +26,7 @@ const PROFILE: OnboardingView['profile'] = {
   experience_level: null,
   preferred_duration_min: null,
   onboarding_completed_at: '2026-11-19T10:00:00Z',
+  health_data_consent_at: null,
 };
 const NONE: SavedBaselines = {
   weight: null,

@@ -47,6 +47,7 @@ export type OnboardingProfile = Pick<
   | 'experience_level'
   | 'preferred_duration_min'
   | 'onboarding_completed_at'
+  | 'health_data_consent_at'
 >;
 
 /** PRD §6.2: the profile's onboarding answers. */
@@ -57,7 +58,7 @@ export async function findOnboardingProfile(
   const { data, error } = await client
     .from('profiles')
     .select(
-      'first_name, birth_year, height_cm, preferred_units, locale, timezone, experience_level, preferred_duration_min, onboarding_completed_at',
+      'first_name, birth_year, height_cm, preferred_units, locale, timezone, experience_level, preferred_duration_min, onboarding_completed_at, health_data_consent_at',
     )
     .eq('id', userId)
     .maybeSingle();
@@ -103,4 +104,31 @@ export async function markOnboardingCompleted(
     .select('id');
   if (error) throw new Error(`profiles: ${error.code}`);
   return data.length > 0;
+}
+
+/** D105: when the user consented to health data, or null. */
+export async function findHealthConsent(client: DbClient, userId: string): Promise<string | null> {
+  const { data, error } = await client
+    .from('profiles')
+    .select('health_data_consent_at')
+    .eq('id', userId)
+    .single();
+  if (error) throw new Error(`profiles: ${error.code}`);
+  return data.health_data_consent_at;
+}
+
+/** D105: records the consent, keeping its first date if it was already given. */
+export async function recordHealthConsent(client: DbClient, userId: string, at: Date) {
+  const { error } = await client
+    .from('profiles')
+    .update({ health_data_consent_at: at.toISOString() })
+    .eq('id', userId)
+    .is('health_data_consent_at', null);
+  if (error) throw new Error(`profiles: ${error.code}`);
+}
+
+/** D107: withdraws the consent and erases the health entries, in one transaction (RLS applies). */
+export async function withdrawHealthConsent(client: DbClient, at: Date) {
+  const { error } = await client.rpc('withdraw_health_consent', { p_now: at.toISOString() });
+  if (error) throw new Error(`withdraw_health_consent: ${error.code}`);
 }

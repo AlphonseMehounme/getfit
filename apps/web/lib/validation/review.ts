@@ -26,6 +26,8 @@ export const reviewInputSchema = z
         unit: z.enum(['kg', 'lb']),
       })
       .nullable(),
+    // D105: the consent checkbox, ticked in this request; needed to store any check-in answer or weight.
+    healthConsent: z.literal(true).optional(),
   })
   // D72: with pain, where it hurts; without pain, no details.
   .refine((r) => !r.pain || r.painArea !== null, {
@@ -38,6 +40,12 @@ export const reviewInputSchema = z
   });
 
 export type ReviewInput = z.infer<typeof reviewInputSchema>;
+
+/** D105: does this check-in store health data (a scale, pain, or a weight)? Clearing never does. */
+export const storesHealthData = (r: ReviewInput) =>
+  r.pain ||
+  r.weight !== null ||
+  [r.fatigue, r.soreness, r.sleep, r.motivation].some((scale) => scale !== null);
 
 /** D79: the answer to a week's suggestion, given once. */
 export const decideSuggestionSchema = z.strictObject({
