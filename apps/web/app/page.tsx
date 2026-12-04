@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { ClearUserCaches } from '@/components/auth/clear-user-caches';
 import { LegalLinks } from '@/components/legal/legal-document';
 import { Notice } from '@/components/ui/notice';
 import { LOGIN_PATH, SIGN_UP_PATH } from '@/lib/auth/paths';
@@ -16,9 +17,13 @@ export default async function LandingPage({
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-4 px-4 py-16">
       {account === 'deleted' ? (
-        <Notice tone="info" title={t('deletedTitle')} live>
-          {t('deleted')}
-        </Notice>
+        <>
+          <Notice tone="info" title={t('deletedTitle')} live>
+            {t('deleted')}
+          </Notice>
+          {/* AGENTS §12: the account is gone, so nothing of it stays in this device's caches. */}
+          <ClearUserCaches />
+        </>
       ) : null}
       <h1 className="text-accent text-4xl font-semibold tracking-tight">{t('title')}</h1>
       <p className="text-2xl font-medium">{t('tagline')}</p>
