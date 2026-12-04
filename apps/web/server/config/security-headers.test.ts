@@ -56,6 +56,18 @@ describe('security headers (P4-14, D99)', () => {
     expect(csp).toContain("connect-src 'self' ws:");
   });
 
+  it('previews allow the Vercel Toolbar; production never does', () => {
+    const preview = contentSecurityPolicy({ NODE_ENV: 'production', VERCEL_ENV: 'preview' });
+    expect(preview).toContain("script-src 'self' 'unsafe-inline' https://vercel.live");
+    expect(preview).toContain("connect-src 'self' https://vercel.live wss://ws-us3.pusher.com");
+    expect(preview).toContain('frame-src https://vercel.live');
+    expect(preview).toContain("font-src 'self' https://vercel.live https://assets.vercel.com");
+    expect(preview).not.toContain('unsafe-eval');
+    const production = contentSecurityPolicy({ NODE_ENV: 'production', VERCEL_ENV: 'production' });
+    expect(production).not.toContain('vercel');
+    expect(production).not.toContain('frame-src');
+  });
+
   it('frames, plugins and the wake lock (D39)', () => {
     const byKey = Object.fromEntries(securityHeaders({}).map((h) => [h.key, h.value]));
     expect(byKey['X-Frame-Options']).toBe('DENY');

@@ -6,6 +6,7 @@
 //   page render on request and clash with the pages the service worker keeps offline (D95). Everything else is strict.
 // - `next dev` needs eval and its live-reload socket; a build never gets them.
 // - HSTS and upgrade-insecure-requests only on Vercel (always HTTPS); the end-to-end server runs on http://localhost.
+// - Vercel injects its Toolbar into preview deployments only, so its origins are allowed there and nowhere else.
 
 export interface HeaderEnv {
   NODE_ENV?: string;
@@ -24,16 +25,43 @@ function sentryOrigin(dsn: string | undefined): string | null {
   }
 }
 
+/** The Vercel Toolbar's sources, as Vercel documents them, by directive. */
+const VERCEL_TOOLBAR = {
+  'script-src': ['https://vercel.live'],
+  'style-src': ['https://vercel.live'],
+  'img-src': ['https://vercel.live', 'https://vercel.com'],
+  'font-src': ['https://vercel.live', 'https://assets.vercel.com'],
+  'connect-src': ['https://vercel.live', 'wss://ws-us3.pusher.com'],
+  'frame-src': ['https://vercel.live'],
+} satisfies Record<string, string[]>;
+
 export function contentSecurityPolicy(env: HeaderEnv = process.env): string {
   const dev = env.NODE_ENV === 'development';
   const sentry = sentryOrigin(env.NEXT_PUBLIC_SENTRY_DSN);
+  const toolbar = (directive: keyof typeof VERCEL_TOOLBAR) =>
+    env.VERCEL_ENV === 'preview' ? VERCEL_TOOLBAR[directive] : [];
   const directives: [string, ...string[]][] = [
     ['default-src', "'self'"],
-    ['script-src', "'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : [])],
-    ['style-src', "'self'", "'unsafe-inline'"],
-    ['img-src', "'self'", 'data:', 'blob:'],
-    ['font-src', "'self'"],
-    ['connect-src', "'self'", ...(sentry ? [sentry] : []), ...(dev ? ['ws:'] : [])],
+    [
+      'script-src',
+      "'self'",
+      "'unsafe-inline'",
+      ...(dev ? ["'unsafe-eval'"] : []),
+      ...toolbar('script-src'),
+    ],
+    ['style-src', "'self'", "'unsafe-inline'", ...toolbar('style-src')],
+    ['img-src', "'self'", 'data:', 'blob:', ...toolbar('img-src')],
+    ['font-src', "'self'", ...toolbar('font-src')],
+    [
+      'connect-src',
+      "'self'",
+      ...(sentry ? [sentry] : []),
+      ...(dev ? ['ws:'] : []),
+      ...toolbar('connect-src'),
+    ],
+    ...(env.VERCEL_ENV === 'preview'
+      ? ([['frame-src', ...toolbar('frame-src')]] as [string, ...string[]][])
+      : []),
     ['worker-src', "'self'"],
     ['manifest-src', "'self'"],
     ['frame-ancestors', "'none'"],

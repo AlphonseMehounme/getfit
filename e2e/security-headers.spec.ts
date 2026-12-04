@@ -15,13 +15,20 @@ const EXPECTED = {
   'cross-origin-opener-policy': 'same-origin',
 } as const;
 
-/** CSP violations the browser reports, page by page. */
-function cspViolations(page: Page) {
-  const violations: string[] = [];
-  page.on('console', (message) => {
-    if (/Content Security Policy/i.test(message.text())) violations.push(message.text());
+/**
+ * Every CSP violation the browser reports on any page, from its own `securitypolicyviolation` event: it fires even
+ * for a blocked attempt the page catches (e.g. Zod's eval probe), and reads the same in every browser.
+ */
+async function recordViolations(page: Page) {
+  await page.addInitScript(() => {
+    const seen: string[] = JSON.parse(sessionStorage.getItem('csp-violations') ?? '[]');
+    document.addEventListener('securitypolicyviolation', (event) => {
+      seen.push(`${event.effectiveDirective} ${event.blockedURI} on ${location.pathname}`);
+      sessionStorage.setItem('csp-violations', JSON.stringify(seen));
+    });
   });
-  return violations;
+  return () =>
+    page.evaluate(() => JSON.parse(sessionStorage.getItem('csp-violations') ?? '[]') as string[]);
 }
 
 test('every kind of response carries the security headers', async ({ request }) => {
@@ -46,11 +53,22 @@ test('every kind of response carries the security headers', async ({ request }) 
   }
 });
 
+test('forms validate with no CSP violation (Zod runs without eval in the browser)', async ({
+  page,
+}) => {
+  const violations = await recordViolations(page);
+  await page.goto('/login');
+  // Submitting empty runs the form's Zod schema in the browser.
+  await page.getByRole('button', { name: en.Auth.login.submit }).click();
+  await expect(page.getByText(en.Auth.errors.emailInvalid)).toBeVisible();
+  expect(await violations()).toEqual([]);
+});
+
 test('the session cookie is httpOnly, and the main screens load with no CSP violation', async ({
   page,
   context,
 }) => {
-  const violations = cspViolations(page);
+  const violations = await recordViolations(page);
   await startOnMonday(page);
   const session = (await context.cookies()).filter((c) => c.name.startsWith('sb-'));
   expect(session.length).toBeGreaterThan(0);
@@ -68,5 +86,5 @@ test('the session cookie is httpOnly, and the main screens load with no CSP viol
   await page.goto('/today');
   await page.getByRole('button', { name: en.Today.action.start }).click();
   await expect(page.getByRole('heading', { level: 1, name: strengthA.en.title })).toBeVisible();
-  expect(violations).toEqual([]);
+  expect(await violations()).toEqual([]);
 });
