@@ -2,7 +2,7 @@ import { type Page } from '@playwright/test';
 import { expect, test, testIpHeaders } from './support/test';
 import en from '../apps/web/messages/en.json' with { type: 'json' };
 import { logIn } from './support/auth-flow';
-import { devicePageReady, storedCount, workerReady } from './support/offline';
+import { devicePageReady, interactive, storedCount, workerReady } from './support/offline';
 import {
   deviceSetSlots,
   logEverySet,
@@ -34,7 +34,10 @@ async function offlineOnToday(page: Page) {
 
 /** Starts Strength A from the cached Today and logs two sets on the device page. */
 async function startAndLogTwoSets(page: Page) {
-  await page.getByRole('button', { name: en.Today.action.start }).click();
+  // The cached Today hydrates after it shows: a tap before that does nothing (as in offline.spec.ts).
+  const start = page.getByRole('button', { name: en.Today.action.start });
+  await interactive(start);
+  await start.click();
   await expect(page).toHaveURL(/\/train\/device\?session=[0-9a-f-]{36}$/);
   await expect(page.getByRole('heading', { level: 1, name: strengthA.en.title })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Pull-up' })).toBeVisible();

@@ -42,8 +42,10 @@ test('Phase 4 exit: a workout and a run logged in airplane mode sync once, witho
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Hello, Alex' })).toBeVisible();
 
-  // Start Strength A, log every set, finish (D90, D89).
-  await page.getByRole('button', { name: en.Today.action.start }).click();
+  // Start Strength A, log every set, finish (D90, D89). The cached Today hydrates after it shows.
+  const start = page.getByRole('button', { name: en.Today.action.start });
+  await interactive(start);
+  await start.click();
   await expect(page).toHaveURL(/\/train\/device\?session=[0-9a-f-]{36}$/);
   await expect(page.getByRole('heading', { level: 1, name: strengthA.en.title })).toBeVisible();
   await logEverySet(page, strengthA.exercises.length);
