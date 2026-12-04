@@ -44,6 +44,9 @@ export default defineConfig({
         // P4-10: account deletion (D88, D93).
         'apps/web/lib/account/**/*.ts',
         'apps/web/server/services/posthog-deletion.ts',
+        // P4-12: the legal texts (D85).
+        'apps/web/lib/legal/**/*.ts',
+        'apps/web/components/legal/**/*.tsx',
         // P1-14: design-system components, tested with Testing Library and axe.
         'apps/web/components/ui/{card,skeleton,empty-state,error-state,week-strip}.tsx',
         'apps/web/components/ui/{dialog,sheet,toast,number-stepper,app-nav}.tsx',

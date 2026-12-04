@@ -72,6 +72,7 @@
   "Profile": {
     "title": "Profile",
     "account": "Account",
+    "legal": "Legal information",
     "email": "Email",
     "language": "Language",
     "timeZone": "Time zone",
@@ -1211,5 +1212,166 @@
     "saved": "Saved on this device",
     "failed": "Not synced",
     "retry": "Retry"
+  },
+  "Legal": {
+    "updated": "Last updated: {date}",
+    "links": {
+      "label": "Legal information",
+      "privacy": "Privacy policy",
+      "terms": "Terms of use"
+    },
+    "signUp": "By creating an account, you accept the <terms>terms of use</terms> and confirm you have read the <privacy>privacy policy</privacy>.",
+    "privacy": {
+      "title": "Privacy policy",
+      "intro": "GetFit is a training app that brings strength training and running together. This policy explains what data is processed, why, by whom, for how long, and how to exercise your rights.",
+      "sections": {
+        "controller": {
+          "title": "Data controller",
+          "p1": "The data controller is {name}, the publisher of GetFit. For any question or request about your data: <mail>{email}</mail>."
+        },
+        "data": {
+          "title": "The data processed",
+          "items": {
+            "account": "Account: your email address and your password, which the authentication provider keeps only in an irreversibly encrypted form.",
+            "profile": "Profile: first name, birth year, height, units, language, time zone, experience level, goals, equipment, availability and preferred session length.",
+            "training": "Training: your programme, moved and skipped sessions, your workouts and their sets (reps, durations, load, reps in reserve), your runs (date, distance, duration, effort, route, notes), your starting tests and your re-tests.",
+            "health": "Health: your weight and, in the weekly review, your fatigue, soreness, sleep, motivation and any pain (area and optional note).",
+            "technical": "Technical data: IP address and browser type, used for security and to fix errors. The IP address is never stored as such: the attempt counters keep only an encrypted fingerprint of it."
+          },
+          "p1": "No location, no heart rate, no data from other apps. Only the values you enter are stored: the app never invents a result."
+        },
+        "health": {
+          "title": "Your health data",
+          "p1": "Your weight and your weekly-review answers (fatigue, soreness, sleep, pain) are health data. They are optional: the app works without them.",
+          "p2": "They are processed only with your explicit consent, asked before you first enter them. You can withdraw it at any time by deleting this information or your account.",
+          "p3": "They are never sent to the analytics or error-monitoring tools. GetFit makes no diagnosis and does not replace the advice of a health professional."
+        },
+        "purposes": {
+          "title": "Why, and on what basis",
+          "items": {
+            "service": "Providing the service (your programme, workouts, progress, and sync between your devices) and sending the account emails (confirmation, new password): performance of the contract, that is the terms of use (GDPR art. 6(1)(b)).",
+            "security": "Protecting the service (limiting repeated attempts) and fixing errors: legitimate interest (art. 6(1)(f)).",
+            "analytics": "Measuring how the app is used in order to improve it, for example the number of workouts completed: legitimate interest. These measurements hold only technical identifiers and numbers, never your name, email, notes or health data.",
+            "health": "Your health data: your explicit consent (art. 9(2)(a))."
+          },
+          "p1": "Weekly recommendations follow simple rules, shown in the app, and stay suggestions that you accept or decline. Your data is never sold or used for advertising."
+        },
+        "processors": {
+          "title": "Who processes it",
+          "p1": "These providers process your data on GetFit’s behalf, and only for that:",
+          "items": {
+            "supabase": "Supabase: database and authentication, hosted in the European Union.",
+            "vercel": "Vercel: hosting of the app, in a European Union region.",
+            "sentry": "Sentry: error monitoring, hosted in the European Union. Reports are cleaned and keep only your technical identifier.",
+            "posthog": "PostHog: usage measurement, hosted in the European Union, with identifiers and numbers only.",
+            "brevo": "Brevo: sending the account emails, from France."
+          },
+          "p2": "Vercel, Sentry and Supabase are companies based outside the European Union. If one of them accesses your data from another country, that transfer is covered by the European Commission’s standard contractual clauses or by the EU–US Data Privacy Framework."
+        },
+        "retention": {
+          "title": "For how long",
+          "items": {
+            "account": "Your data is kept as long as your account exists. When you delete it, all of it is erased at once and for good.",
+            "deleted": "Something you delete, a run for example, is erased for good 30 days later: that delay lets the deletion reach your other devices.",
+            "conflicts": "When the same item was changed on two devices, the version set aside is kept for 30 days, then erased.",
+            "limits": "Attempt counters are erased within a day.",
+            "monitoring": "Error reports are kept for at most 90 days by Sentry. Usage measurements are kept by PostHog for the period of the plan in use; when you delete your account, GetFit asks PostHog to erase yours."
+          }
+        },
+        "device": {
+          "title": "Cookies and storage on your device",
+          "p1": "GetFit uses only trackers that are strictly necessary for it to work, which don’t require your consent. No advertising or audience-measurement cookies.",
+          "items": {
+            "session": "Session cookies, to keep you signed in.",
+            "preferences": "A language cookie and a theme cookie (light, dark or system), for one year.",
+            "offline": "Browser storage: a copy of the workout in progress, your recent runs and changes not yet synced, so you can log without a connection, plus the rest timer and the sound setting.",
+            "cache": "The app cache, to open it without a connection."
+          },
+          "p2": "This data stays on your device. Deleting your account erases it on the device used."
+        },
+        "rights": {
+          "title": "Your rights",
+          "p1": "You have the right of access, rectification, erasure, restriction, portability and objection, and you can withdraw your consent at any time.",
+          "items": {
+            "access": "Access and portability: Profile, “Download my data” (a ZIP file, in JSON and CSV).",
+            "rectify": "Rectification: Profile, where every answer can be edited.",
+            "erase": "Erasure: Profile, “Delete account”.",
+            "other": "Any other request: <mail>{email}</mail>. You get an answer within one month."
+          },
+          "p2": "You can also lodge a complaint with the <cnil>CNIL</cnil>, the French data protection authority, or with the authority in your country."
+        },
+        "security": {
+          "title": "Security",
+          "p1": "Connections are encrypted (HTTPS). Each user can reach only their own data, a rule enforced by the database itself. Repeated attempts are limited."
+        },
+        "age": {
+          "title": "Minimum age",
+          "p1": "GetFit is for people aged {age} and over."
+        },
+        "changes": {
+          "title": "Changes",
+          "p1": "If this policy changes, the date above is updated. A significant change is announced to you before it applies."
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of use",
+      "intro": "These terms govern the use of GetFit. By creating an account, you accept them. How your data is processed is described in the <privacy>privacy policy</privacy>.",
+      "sections": {
+        "notice": {
+          "title": "Legal notice",
+          "items": {
+            "publisher": "Publisher: {name}. Publication director: {director}. Contact: <mail>{email}</mail>.",
+            "host": "Host: {hostName}, {hostAddress}."
+          }
+        },
+        "service": {
+          "title": "The service",
+          "p1": "GetFit offers a structured training programme, strength and running, tracking of your workouts and runs, your progress and a weekly review. The service is free during the beta.",
+          "p2": "GetFit is in beta: it is provided as is, may change, and may have interruptions or errors. Everything is done to protect your data, and you can download it at any time."
+        },
+        "health": {
+          "title": "Health and safety",
+          "p1": "GetFit is not a medical device and does not give medical advice. The programme and suggestions are general training information.",
+          "p2": "You train at your own risk. If in doubt about your fitness, ask a health professional before you start. Stop a movement that hurts, and seek professional advice if the pain is sharp, persistent or getting worse."
+        },
+        "account": {
+          "title": "Your account",
+          "items": {
+            "age": "You must be at least {age} years old.",
+            "accurate": "Your account details must be accurate, and you keep your password confidential.",
+            "personal": "An account is personal: one account per person."
+          }
+        },
+        "use": {
+          "title": "Acceptable use",
+          "p1": "You agree not to disrupt the service, not to get around its limits or protections, not to try to reach other people’s data, and not to use it for unlawful purposes."
+        },
+        "content": {
+          "title": "Your data",
+          "p1": "The data you enter belongs to you. It is used only to provide the service to you. You can download it or delete your account at any time from your Profile."
+        },
+        "ip": {
+          "title": "Intellectual property",
+          "p1": "The app, its texts, its programme and its illustrations are protected. You may use them in GetFit for your personal use, but not copy or redistribute them."
+        },
+        "liability": {
+          "title": "Liability",
+          "p1": "To the extent the law allows, the publisher is not liable for indirect damage, nor for injuries from training that does not follow the safety guidance. Nothing in these terms limits your rights as a consumer, or any liability that the law does not allow to be excluded."
+        },
+        "end": {
+          "title": "Ending the service",
+          "p1": "You can delete your account at any time. An account that breaks these terms may be suspended, after you are told, except in an emergency. If the service were to stop, you would be told in advance so you can download your data."
+        },
+        "changes": {
+          "title": "Changes",
+          "p1": "These terms may change. The date above is then updated, and a significant change is announced to you before it applies."
+        },
+        "law": {
+          "title": "Governing law",
+          "p1": "These terms are governed by French law. If there is a disagreement, write first to <mail>{email}</mail>. Failing an amicable solution, the French courts have jurisdiction, subject to the rules that protect consumers."
+        }
+      }
+    }
   }
 }

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { LegalLinks } from '@/components/legal/legal-document';
 import { Notice } from '@/components/ui/notice';
 import { LOGIN_PATH, SIGN_UP_PATH } from '@/lib/auth/paths';
 
@@ -36,6 +37,8 @@ export default async function LandingPage({
           {t('login')}
         </Link>
       </div>
+      {/* D85: the privacy policy and the terms. */}
+      <LegalLinks className="text-muted mt-8 text-sm" />
     </main>
   );
 }

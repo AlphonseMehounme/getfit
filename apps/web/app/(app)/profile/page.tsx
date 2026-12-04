@@ -8,6 +8,7 @@ import {
   GoalsSummary,
   WeekSummary,
 } from '@/components/profile/answers-summary';
+import { LegalLinks } from '@/components/legal/legal-document';
 import { LibraryShortcut } from '@/components/library/library-shortcut';
 import { BaselinesSummary } from '@/components/profile/baselines-summary';
 import { InstallApp } from '@/components/profile/install-app';
@@ -30,8 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('title') };
 }
 
-// D35: every onboarding answer and the preferences, each with a link to edit it. Export and account deletion come
-// in Phase 4, so nothing is shown for them yet (no dead buttons, AGENTS §9).
+// D35: every onboarding answer and the preferences, each with a link to edit it; then the data export (D92), the
+// account (D93) and the legal texts (D85).
 export default async function ProfilePage({
   searchParams,
 }: {
@@ -117,6 +118,10 @@ export default async function ProfilePage({
         <SignOutButton userId={account.id} signOut={signOutAction} />
         {/* D88 / D93: delete the account, after the phrase. */}
         <DeleteAccount userId={account.id} deleteAccount={deleteAccountAction} />
+      </ProfileSection>
+      {/* D85: the privacy policy and the terms. */}
+      <ProfileSection id="legal" title={t('legal')}>
+        <LegalLinks />
       </ProfileSection>
     </div>
   );

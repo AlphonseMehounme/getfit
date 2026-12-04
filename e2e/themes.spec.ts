@@ -3,7 +3,7 @@ import { expectNoAxeViolations } from './support/auth-flow';
 
 // P1-13 / AGENTS §9: every screen works at 360 and 1440 px (the mobile and desktop projects) in light and dark.
 // The theme follows the system, so each scheme is emulated. Screenshots are attached for review, not diffed.
-const PAGES = ['/login', '/sign-up', '/reset-password'] as const;
+const PAGES = ['/login', '/sign-up', '/reset-password', '/privacy', '/terms'] as const;
 const BACKGROUND = { light: 'rgb(255, 255, 255)', dark: 'rgb(17, 18, 21)' } as const;
 
 for (const colorScheme of ['light', 'dark'] as const) {

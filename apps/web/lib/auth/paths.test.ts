@@ -12,6 +12,9 @@ describe('isPublicPath (D8: deny by default)', () => {
     '/offline',
     '/manifest.webmanifest',
     '/serwist/sw.js',
+    // D85: the legal pages.
+    '/privacy',
+    '/terms',
   ])('%s is public', (path) => {
     expect(isPublicPath(path)).toBe(true);
   });
@@ -25,6 +28,7 @@ describe('isPublicPath (D8: deny by default)', () => {
     '/sign-up-later',
     '/offline/x',
     '/serwistx',
+    '/privacy/x',
   ])('%s needs a session', (path) => {
     expect(isPublicPath(path)).toBe(false);
   });

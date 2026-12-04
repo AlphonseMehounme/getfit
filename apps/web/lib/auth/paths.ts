@@ -5,6 +5,9 @@ export const START_PATH = '/start';
 /** PRD §6.2: the onboarding steps, `/onboarding/<step>`; `/onboarding` alone resumes (D55). */
 export const ONBOARDING_PATH = '/onboarding';
 export const PROFILE_PATH = '/profile';
+/** D85: the privacy policy and the terms, public. */
+export const PRIVACY_PATH = '/privacy';
+export const TERMS_PATH = '/terms';
 /** PRD §6.4: the programme overview, `/programme/week/<n>` and `/programme/day/<id>`. */
 export const PROGRAMME_PATH = '/programme';
 /** The workout screen: `/train/<session id>` (PRD §6.5). */
@@ -23,7 +26,7 @@ export const UPDATE_PASSWORD_PATH = '/update-password';
 /** Set by proxy.ts so server layouts know the requested path (for `?next=`). */
 export const PATHNAME_HEADER = 'x-getfit-pathname';
 
-// D8 / PRD §6.1: every route needs a session except the landing, auth and (later) legal pages.
+// D8 / PRD §6.1: every route needs a session except the landing, auth and legal pages.
 /** D95: the offline page, shown by the service worker. */
 export const OFFLINE_PATH = '/offline';
 const PUBLIC_PATHS = new Set([
@@ -38,6 +41,9 @@ const PUBLIC_PATHS = new Set([
   '/train/device',
   // P4-06b · D87: the precached device run shell, the same way; the run kit comes from the device.
   '/train/run/device',
+  // P4-12 · D85: the privacy policy and the terms.
+  PRIVACY_PATH,
+  TERMS_PATH,
 ]);
 // D95: the service worker is served at /serwist/sw.js.
 const PUBLIC_PREFIXES = ['/auth/', '/serwist/'];
