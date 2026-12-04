@@ -376,7 +376,7 @@ describe('policy definitions', () => {
     }
   });
 
-  it('the isolation suites cover every user table (13 in Phase 1, 15 after P4-04)', async () => {
+  it('the isolation suites cover every user table (13 in Phase 1, 15 after P4-04, 16 after P4-13)', async () => {
     const db = await connectDb();
     try {
       // A user table is any public table whose policies are not the content tables' `using (true)`.
@@ -386,6 +386,8 @@ describe('policy definitions', () => {
       );
       expect(rows.map((r) => r.tablename)).toEqual([
         'body_measurements',
+        // P4-13: its isolation is tested in feedback-service.test.ts.
+        'feedback',
         'fitness_tests',
         'prescription_overrides',
         'profiles',

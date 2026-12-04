@@ -176,6 +176,39 @@
       "withdrawn": "Your consent is withdrawn and your health data is erased.",
       "failed": "Something went wrong. Try again in a moment.",
       "offline": "Withdrawing your consent needs a connection. Try again once you're back online."
+    },
+    "feedback": {
+      "title": "Send feedback",
+      "intro": "An idea, a problem, a comment? Your message is read by the GetFit team. Please don’t include health information.",
+      "message": "Your message",
+      "count": "{count, number} / {max, number}",
+      "screen": "Which screen? (optional)",
+      "screenNone": "None in particular",
+      "screens": {
+        "today": "Today",
+        "programme": "Programme",
+        "workout": "Workout",
+        "run": "Run log",
+        "progress": "Progress",
+        "review": "Weekly review",
+        "library": "Exercise library",
+        "profile": "Profile and settings",
+        "onboarding": "Onboarding",
+        "other": "Other"
+      },
+      "rating": "Your rating (optional)",
+      "ratingHint": "1 = not at all satisfied · 5 = very satisfied",
+      "send": "Send",
+      "sending": "Sending…",
+      "sentTitle": "Thank you!",
+      "sent": "Your feedback was sent.",
+      "errors": {
+        "required": "Write a message.",
+        "tooLong": "Your message can’t be longer than 2,000 characters.",
+        "offline": "Sending feedback needs a connection. Try again once you’re back online.",
+        "rateLimited": "You’ve sent several messages in the last hour. Try again later.",
+        "failed": "Something went wrong. Try again in a moment."
+      }
     }
   },
   "States": {
@@ -1250,6 +1283,7 @@
             "profile": "Profile: first name, birth year, height, units, language, time zone, experience level, goals, equipment, availability and preferred session length.",
             "training": "Training: your programme, moved and skipped sessions, your workouts and their sets (reps, durations, load, reps in reserve), your runs (date, distance, duration, effort, route, notes), your starting tests and your re-tests.",
             "health": "Health: your weight and, in the weekly review, your fatigue, soreness, sleep, motivation and any pain (area and optional note).",
+            "feedback": "Feedback: the messages sent from “Send feedback” (the text, and the screen and rating chosen), with the app version.",
             "technical": "Technical data: IP address and browser type, used for security and to fix errors. The IP address is never stored as such: the attempt counters keep only an encrypted fingerprint of it."
           },
           "p1": "No location, no heart rate, no data from other apps. Only the values you enter are stored: the app never invents a result."
@@ -1289,7 +1323,8 @@
             "deleted": "Something you delete, a run for example, is erased for good 30 days later: that delay lets the deletion reach your other devices.",
             "conflicts": "When the same item was changed on two devices, the version set aside is kept for 30 days, then erased.",
             "limits": "Attempt counters are erased within a day.",
-            "monitoring": "Error reports are kept for at most 90 days by Sentry. Usage measurements are kept by PostHog for the period of the plan in use; when you delete your account, GetFit asks PostHog to erase yours."
+            "monitoring": "Error reports are kept for at most 90 days by Sentry. Usage measurements are kept by PostHog for the period of the plan in use; when you delete your account, GetFit asks PostHog to erase yours.",
+            "feedback": "Your feedback is kept as long as your account exists; the publisher reads it to improve the app."
           }
         },
         "device": {

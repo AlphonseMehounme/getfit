@@ -62,6 +62,8 @@ export default defineConfig({
         'apps/web/lib/workout/**/*.ts',
         'apps/web/components/ui/timer.tsx',
         'apps/web/server/config/app-origin.ts',
+        // P4-13: the version sent with feedback (D108).
+        'apps/web/server/config/app-version.ts',
         'apps/web/lib/format/**/*.ts',
         'apps/web/lib/validation/**/*.ts',
         // P2-07: onboarding flow.
