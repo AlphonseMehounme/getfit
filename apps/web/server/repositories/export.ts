@@ -29,6 +29,8 @@ export const EXPORT_TABLES = [
   // D103: writes the server kept apart, with their payloads, and the sync ledger.
   'sync_conflicts',
   'sync_writes',
+  // P4-13 · D82: beta feedback.
+  'feedback',
 ] as const satisfies readonly (keyof Database['public']['Tables'])[];
 
 export type ExportTable = (typeof EXPORT_TABLES)[number];

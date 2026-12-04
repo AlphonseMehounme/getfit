@@ -176,6 +176,39 @@
       "withdrawn": "Ton accord est retiré et tes données de santé sont effacées.",
       "failed": "Une erreur s’est produite. Réessaie dans un instant.",
       "offline": "Retirer ton accord nécessite une connexion. Réessaie une fois de nouveau en ligne."
+    },
+    "feedback": {
+      "title": "Envoyer un avis",
+      "intro": "Une idée, un problème, une remarque ? Ton message est lu par l’équipe de GetFit. N’y mets pas d’informations de santé.",
+      "message": "Ton message",
+      "count": "{count, number} / {max, number}",
+      "screen": "Quel écran ? (facultatif)",
+      "screenNone": "Aucun en particulier",
+      "screens": {
+        "today": "Aujourd’hui",
+        "programme": "Programme",
+        "workout": "Séance",
+        "run": "Journal de course",
+        "progress": "Progrès",
+        "review": "Bilan de la semaine",
+        "library": "Bibliothèque d’exercices",
+        "profile": "Profil et réglages",
+        "onboarding": "Premiers pas",
+        "other": "Autre"
+      },
+      "rating": "Ta note (facultatif)",
+      "ratingHint": "1 = pas du tout satisfait · 5 = très satisfait",
+      "send": "Envoyer",
+      "sending": "Envoi…",
+      "sentTitle": "Merci !",
+      "sent": "Ton avis a bien été envoyé.",
+      "errors": {
+        "required": "Écris un message.",
+        "tooLong": "Ton message ne peut pas dépasser 2 000 caractères.",
+        "offline": "L’envoi d’un avis nécessite une connexion. Réessaie une fois de nouveau en ligne.",
+        "rateLimited": "Tu as envoyé plusieurs avis au cours de la dernière heure. Réessaie plus tard.",
+        "failed": "Une erreur s’est produite. Réessaie dans un instant."
+      }
     }
   },
   "States": {
@@ -1250,6 +1283,7 @@
             "profile": "Profil : prénom, année de naissance, taille, unités, langue, fuseau horaire, niveau d’expérience, objectifs, matériel, disponibilités et durée de séance préférée.",
             "training": "Entraînement : ton programme, les changements de date et les séances passées, tes séances et leurs séries (répétitions, durées, charge, répétitions en réserve), tes courses (date, distance, durée, effort, parcours, notes), tes tests de départ et tes re-tests.",
             "health": "Santé : ton poids et, dans le bilan de la semaine, ta fatigue, tes courbatures, ton sommeil, ta motivation et une éventuelle douleur (zone et note facultative).",
+            "feedback": "Retours : les messages envoyés depuis « Envoyer un avis » (le texte, l’écran et la note choisis), avec la version de l’application.",
             "technical": "Données techniques : adresse IP et type de navigateur, utilisés pour la sécurité et pour corriger les erreurs. L’adresse IP n’est jamais enregistrée en clair : les compteurs de tentatives n’en gardent qu’une empreinte chiffrée."
           },
           "p1": "Aucune localisation, aucune fréquence cardiaque, aucune donnée d’une autre application. Seules les valeurs que tu saisis sont enregistrées : l’application n’invente jamais de résultat."
@@ -1289,7 +1323,8 @@
             "deleted": "Un élément que tu supprimes, une course par exemple, est effacé définitivement 30 jours plus tard : ce délai permet de répercuter la suppression sur tes autres appareils.",
             "conflicts": "Quand un même élément a été modifié sur deux appareils, la version écartée est gardée 30 jours, puis effacée.",
             "limits": "Les compteurs de tentatives sont effacés dans la journée.",
-            "monitoring": "Les rapports d’erreurs sont gardés 90 jours au plus chez Sentry. Les mesures d’usage sont gardées chez PostHog selon la durée de l’offre utilisée ; à la suppression de ton compte, GetFit demande à PostHog d’effacer les tiennes."
+            "monitoring": "Les rapports d’erreurs sont gardés 90 jours au plus chez Sentry. Les mesures d’usage sont gardées chez PostHog selon la durée de l’offre utilisée ; à la suppression de ton compte, GetFit demande à PostHog d’effacer les tiennes.",
+            "feedback": "Tes avis sont gardés tant que ton compte existe ; ils sont lus par l’éditeur pour améliorer l’application."
           }
         },
         "device": {

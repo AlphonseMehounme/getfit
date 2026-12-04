@@ -16,9 +16,12 @@ export const RATE_LIMITS = {
   sync: { max: 120, windowS: 60 },
   /** The data export (P4-09): per user. */
   export: { max: 3, windowS: 3600 },
+  /** Beta feedback (P4-13, D108): per user. */
+  feedback: { max: 10, windowS: 3600 },
 } as const satisfies Record<string, RateLimit>;
 
-export type RateLimitScope = 'auth-ip' | 'auth-email' | 'sync-user' | 'export-user';
+export type RateLimitScope =
+  'auth-ip' | 'auth-email' | 'sync-user' | 'export-user' | 'feedback-user';
 
 export const TEST_IP_HEADER = 'x-getfit-test-ip';
 

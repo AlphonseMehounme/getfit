@@ -15,6 +15,7 @@ import { getRequestClock } from '@/server/request-clock';
 import { deleteAccount, type DeleteAccountResult } from '@/server/services/account';
 import { signOut } from '@/server/services/auth';
 import { withdrawHealthConsent, type WithdrawResult } from '@/server/services/health-consent';
+import { sendFeedback, type SendFeedbackResult } from '@/server/services/feedback';
 import { saveOnboardingStep } from '@/server/services/onboarding';
 import { savePreferences } from '@/server/services/settings';
 
@@ -45,6 +46,13 @@ export async function withdrawHealthConsentAction(): Promise<WithdrawResult> {
   );
   if (!result.ok) redirect(LOGIN_PATH);
   revalidatePath(PROFILE_PATH);
+  return result;
+}
+
+/** P4-13 · D82: beta feedback; the service validates and rate-limits. The message is never logged (AGENTS §12). */
+export async function sendFeedbackAction(input: unknown): Promise<SendFeedbackResult> {
+  const result = await sendFeedback(await createSupabaseServerClient(), input);
+  if (!result.ok && result.error === 'not_signed_in') redirect(LOGIN_PATH);
   return result;
 }
 

@@ -5,6 +5,7 @@ import type { Track } from '../../apps/web/lib/observability/analytics';
 import { EXPORT_TABLES, type ExportTable } from '../../apps/web/server/repositories/export';
 import { deleteAccount } from '../../apps/web/server/services/account';
 import { startProgramme } from '../../apps/web/server/services/enrolment';
+import { sendFeedback } from '../../apps/web/server/services/feedback';
 import { saveOnboardingStep } from '../../apps/web/server/services/onboarding';
 import { skipSession } from '../../apps/web/server/services/programme';
 import { decideSuggestion } from '../../apps/web/server/services/progression';
@@ -164,6 +165,15 @@ async function userWithEverything(keep: boolean) {
     at('2026-11-29T12:00:00+01:00'),
     noTrack,
   );
+  // P4-13: a feedback message.
+  expect(
+    await sendFeedback(user.client, {
+      id: randomUUID(),
+      message: 'Love it',
+      screen: 'today',
+      rating: 5,
+    }),
+  ).toEqual({ ok: true });
   return user;
 }
 
@@ -184,6 +194,7 @@ const OWNED_BY: Record<ExportTable, 'user' | 'enrolments' | 'sessions'> = {
   weekly_reviews: 'user',
   sync_conflicts: 'user',
   sync_writes: 'user',
+  feedback: 'user',
 };
 
 const WHERE = {

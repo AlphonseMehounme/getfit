@@ -170,6 +170,45 @@ export type Database = {
         };
         Relationships: [];
       };
+      feedback: {
+        Row: {
+          app_version: string;
+          created_at: string;
+          id: string;
+          message: string;
+          rating: number | null;
+          screen: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          app_version: string;
+          created_at?: string;
+          id: string;
+          message: string;
+          rating?: number | null;
+          screen?: string | null;
+          user_id: string;
+        };
+        Update: {
+          app_version?: string;
+          created_at?: string;
+          id?: string;
+          message?: string;
+          rating?: number | null;
+          screen?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'feedback_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       fitness_tests: {
         Row: {
           client_updated_at: string;

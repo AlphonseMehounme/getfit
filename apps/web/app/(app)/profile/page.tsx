@@ -15,6 +15,7 @@ import { InstallApp } from '@/components/profile/install-app';
 import { DeleteAccount } from '@/components/profile/delete-account';
 import { DownloadData } from '@/components/profile/download-data';
 import { HealthData } from '@/components/profile/health-data';
+import { SendFeedback } from '@/components/profile/send-feedback';
 import { Field, ProfileSection } from '@/components/profile/profile-section';
 import { SignOutButton } from '@/components/profile/sign-out-button';
 import { Notice } from '@/components/ui/notice';
@@ -25,7 +26,12 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { parseTheme, THEME_COOKIE } from '@/lib/theme';
 import { getAccount } from '@/server/services/account';
 import { getOnboarding } from '@/server/services/onboarding';
-import { deleteAccountAction, signOutAction, withdrawHealthConsentAction } from './actions';
+import {
+  deleteAccountAction,
+  sendFeedbackAction,
+  signOutAction,
+  withdrawHealthConsentAction,
+} from './actions';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Profile');
@@ -126,6 +132,10 @@ export default async function ProfilePage({
         <SignOutButton userId={account.id} signOut={signOutAction} />
         {/* D88 / D93: delete the account, after the phrase. */}
         <DeleteAccount userId={account.id} deleteAccount={deleteAccountAction} />
+      </ProfileSection>
+      {/* P4-13 · D82: beta feedback. */}
+      <ProfileSection id="feedback" title={t('feedback.title')}>
+        <SendFeedback send={sendFeedbackAction} />
       </ProfileSection>
       {/* D85: the privacy policy and the terms. */}
       <ProfileSection id="legal" title={t('legal')}>

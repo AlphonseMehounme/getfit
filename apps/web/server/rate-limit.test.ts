@@ -21,6 +21,7 @@ describe('RATE_LIMITS (D86)', () => {
       auth: { max: 10, windowS: 600 },
       sync: { max: 120, windowS: 60 },
       export: { max: 3, windowS: 3600 },
+      feedback: { max: 10, windowS: 3600 },
     });
   });
 });
