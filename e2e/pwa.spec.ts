@@ -79,3 +79,25 @@ test('AGENTS §12: signing out clears the pages kept for offline use', async ({ 
   expect(await cachedPages(page)).not.toContain('/today');
   expect(await cachedPages(page)).not.toContain('/profile');
 });
+
+test('AGENTS §12: a page cached after signing out, as a late preload would be, is cleared on the login page', async ({
+  page,
+}) => {
+  await startOnMonday(page);
+  await workerReady(page);
+  await page.reload();
+  await expect.poll(() => cachedPages(page)).toContain('/today');
+
+  await page.goto('/profile');
+  await page.getByRole('button', { name: en.Profile.signOut }).click();
+  await expect(page).toHaveURL('/login');
+  // A preload that finishes between the first clear and the end of the session: put such a page back by hand.
+  await page.evaluate(async () => {
+    const cache = await caches.open('pages-rsc-prefetch');
+    await cache.put(new Request('/today'), new Response('late preload'));
+  });
+  expect(await cachedPages(page)).toContain('/today');
+  // Any signed-out page clears it again.
+  await page.goto('/sign-up');
+  await expect.poll(() => cachedPages(page)).not.toContain('/today');
+});

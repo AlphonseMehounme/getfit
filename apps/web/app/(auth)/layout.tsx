@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { ClearUserCaches } from '@/components/auth/clear-user-caches';
 import { HOME_PATH } from '@/lib/auth/paths';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/server/services/auth';
@@ -17,6 +18,8 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
         {t('title')}
       </Link>
       {children}
+      {/* AGENTS §12: only signed-out users get here, so the offline copies of the last user's pages go. */}
+      <ClearUserCaches />
     </main>
   );
 }
