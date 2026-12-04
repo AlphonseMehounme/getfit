@@ -18,6 +18,7 @@ const VIEW: OnboardingView = {
     experience_level: 'beginner',
     preferred_duration_min: null,
     onboarding_completed_at: null,
+    health_data_consent_at: null,
   },
   goals: ['maintain'],
   equipment: [],

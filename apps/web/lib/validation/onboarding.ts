@@ -95,6 +95,8 @@ export const baselinesStepSchema = z.strictObject({
     })
     .nullable()
     .optional(),
+  // D105: the consent checkbox, ticked in this request; needed to store a weight when none was given before.
+  healthConsent: z.literal(true).optional(),
 });
 
 export type ProfileStepInput = z.input<ReturnType<typeof profileStepSchema>>;

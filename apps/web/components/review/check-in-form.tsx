@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { HealthConsent } from '@/components/consent/health-consent';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
 import { FormField } from '@/components/ui/form-field';
@@ -17,11 +18,24 @@ import { reviewInputSchema } from '@/lib/validation/review';
 import type { ReviewRecord } from '@/server/services/review';
 
 // PRD §6.9 / D72 check-in: four 1–5 scales, pain yes / no with where and a note, an optional weight (D67, D77) and
-// notes. Checked with the server's schema (AGENTS §2); the IDs are the device's (AGENTS §6).
+// notes. Checked with the server's schema (AGENTS §2); the IDs are the device's (AGENTS §6). D105: the scales, pain and
+// weight are health data, asked only once consent is given; without it, only the notes are saved, and the review is
+// built from what was logged.
 
 const SCALES = ['fatigue', 'soreness', 'sleep', 'motivation'] as const;
 /** React Hook Form reads radios as strings (it ignores `setValueAs` there); unanswered is null. */
 const scaleOf = (v: string | null) => (v === null || v === '' ? null : Number(v));
+/** D105: a check-in saved without consent stores no health answer. */
+const NO_HEALTH_ANSWERS = {
+  fatigue: null,
+  soreness: null,
+  sleep: null,
+  motivation: null,
+  pain: false,
+  painArea: null,
+  painNote: null,
+  weight: null,
+} as const;
 
 interface Values {
   fatigue: string | null;
@@ -43,11 +57,14 @@ export function CheckInForm({
   weekStart,
   stored,
   units,
+  healthConsent,
   save,
 }: {
   weekStart: string;
   stored: ReviewRecord | null;
   units: UnitSystem;
+  /** D105: consent to health data is already on record. */
+  healthConsent: boolean;
   save: SaveReview;
 }) {
   const t = useTranslations('Review');
@@ -58,6 +75,8 @@ export function CheckInForm({
     review: stored?.id ?? crypto.randomUUID(),
     weight: stored?.weight?.id ?? crypto.randomUUID(),
   }));
+  const [consenting, setConsenting] = useState(false);
+  const healthAllowed = healthConsent || consenting;
   const [status, setStatus] = useState<'idle' | 'saved' | 'closed' | 'failed'>('idle');
   const [pending, startTransition] = useTransition();
   const defaults: Values = {
@@ -73,7 +92,16 @@ export function CheckInForm({
   };
   const toInput = (v: Values) => {
     const pain = v.pain === 'yes';
+    if (!healthAllowed) {
+      return {
+        id: ids.review,
+        weekStart,
+        ...NO_HEALTH_ANSWERS,
+        notes: v.notes.trim() || null,
+      };
+    }
     return {
+      ...(healthConsent ? {} : { healthConsent: true as const }),
       id: ids.review,
       weekStart,
       fatigue: scaleOf(v.fatigue),
@@ -115,75 +143,80 @@ export function CheckInForm({
       </h2>
       <p className="text-muted">{t('checkIn.intro')}</p>
       <form noValidate onSubmit={handleSubmit(onValid)} className="flex flex-col gap-6">
-        <div className="grid gap-6 lg:grid-cols-2">
-          {SCALES.map((scale) => (
-            <Scale
-              key={scale}
-              legend={t(`checkIn.${scale}`)}
-              hint={t(`checkIn.ends.${scale}`)}
-              defaultValue={scaleOf(defaults[scale])}
-              {...register(scale)}
+        {healthConsent ? null : <HealthConsent checked={consenting} onChange={setConsenting} />}
+        {healthAllowed ? (
+          <>
+            <div className="grid gap-6 lg:grid-cols-2">
+              {SCALES.map((scale) => (
+                <Scale
+                  key={scale}
+                  legend={t(`checkIn.${scale}`)}
+                  hint={t(`checkIn.ends.${scale}`)}
+                  defaultValue={scaleOf(defaults[scale])}
+                  {...register(scale)}
+                />
+              ))}
+            </div>
+            <Selector
+              legend={t('checkIn.pain')}
+              type="radio"
+              columns={2}
+              options={[
+                { value: 'no', label: t('checkIn.no') },
+                { value: 'yes', label: t('checkIn.yes') },
+              ]}
+              defaultValues={defaults.pain ? [defaults.pain] : []}
+              {...register('pain')}
             />
-          ))}
-        </div>
-        <Selector
-          legend={t('checkIn.pain')}
-          type="radio"
-          columns={2}
-          options={[
-            { value: 'no', label: t('checkIn.no') },
-            { value: 'yes', label: t('checkIn.yes') },
-          ]}
-          defaultValues={defaults.pain ? [defaults.pain] : []}
-          {...register('pain')}
-        />
-        {pain ? (
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <label htmlFor={`${id}-area`} className="font-semibold">
-                {t('checkIn.painArea')}
-              </label>
-              <Select
-                id={`${id}-area`}
-                aria-invalid={errors.painArea ? true : undefined}
-                aria-describedby={errors.painArea ? `${id}-area-error` : undefined}
-                {...register('painArea')}
-              >
-                <option value="">{t('checkIn.painAreaPlaceholder')}</option>
-                {PAIN_AREAS.map((area) => (
-                  <option key={area} value={area}>
-                    {t(`areas.${area}`)}
-                  </option>
-                ))}
-              </Select>
-              {errors.painArea ? (
-                <p id={`${id}-area-error`} className="text-danger text-sm">
-                  {t('checkIn.errors.painArea')}
-                </p>
-              ) : null}
-            </div>
-            <div className="flex flex-col gap-2">
-              <label htmlFor={`${id}-note`} className="font-semibold">
-                {t('checkIn.painNote')}
-              </label>
-              <textarea
-                id={`${id}-note`}
-                maxLength={500}
-                rows={2}
-                className="border-control bg-background rounded-control focus-visible:outline-focus border p-3 focus-visible:outline-2"
-                {...register('painNote')}
-              />
-            </div>
-          </div>
+            {pain ? (
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
+                  <label htmlFor={`${id}-area`} className="font-semibold">
+                    {t('checkIn.painArea')}
+                  </label>
+                  <Select
+                    id={`${id}-area`}
+                    aria-invalid={errors.painArea ? true : undefined}
+                    aria-describedby={errors.painArea ? `${id}-area-error` : undefined}
+                    {...register('painArea')}
+                  >
+                    <option value="">{t('checkIn.painAreaPlaceholder')}</option>
+                    {PAIN_AREAS.map((area) => (
+                      <option key={area} value={area}>
+                        {t(`areas.${area}`)}
+                      </option>
+                    ))}
+                  </Select>
+                  {errors.painArea ? (
+                    <p id={`${id}-area-error`} className="text-danger text-sm">
+                      {t('checkIn.errors.painArea')}
+                    </p>
+                  ) : null}
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label htmlFor={`${id}-note`} className="font-semibold">
+                    {t('checkIn.painNote')}
+                  </label>
+                  <textarea
+                    id={`${id}-note`}
+                    maxLength={500}
+                    rows={2}
+                    className="border-control bg-background rounded-control focus-visible:outline-focus border p-3 focus-visible:outline-2"
+                    {...register('painNote')}
+                  />
+                </div>
+              </div>
+            ) : null}
+            <FormField
+              label={t('checkIn.weight', { unit })}
+              type="number"
+              inputMode="decimal"
+              step="any"
+              error={errors.weight ? t('checkIn.errors.weight') : undefined}
+              {...register('weight', optionalNumber)}
+            />
+          </>
         ) : null}
-        <FormField
-          label={t('checkIn.weight', { unit })}
-          type="number"
-          inputMode="decimal"
-          step="any"
-          error={errors.weight ? t('checkIn.errors.weight') : undefined}
-          {...register('weight', optionalNumber)}
-        />
         <div className="flex flex-col gap-2">
           <label htmlFor={`${id}-notes`} className="font-semibold">
             {t('checkIn.notes')}

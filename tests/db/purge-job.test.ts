@@ -9,7 +9,7 @@ import { logRun } from '../../apps/web/server/services/running';
 import { getToday } from '../../apps/web/server/services/schedule';
 import { applySyncBatch } from '../../apps/web/server/services/sync';
 import { getWorkout, logSet, startSession } from '../../apps/web/server/services/workout';
-import { connectDb, createTestUser, type TestUser } from './helpers';
+import { connectDb, createTestUser, type TestUser, giveHealthConsent } from './helpers';
 
 // P4-11 · D94 / PRD §11: the nightly purge, called directly with an injected time (ADR 0002). Rows soft-deleted more
 // than 30 days before it go for good, younger ones and live ones stay. The purge runs over the whole database, so
@@ -55,6 +55,7 @@ const age = (table: string, column: string, id: string, when: string) =>
 
 async function enrolled() {
   const user = await createTestUser({ metadata: { locale: 'en', timezone: 'Europe/Paris' } });
+  await giveHealthConsent(user);
   users.push(user);
   await startProgramme(
     user.client,

@@ -13,7 +13,7 @@ import {
   logSet,
   startSession,
 } from '../../apps/web/server/services/workout';
-import { anonClient, createTestUser, type TestUser } from './helpers';
+import { anonClient, createTestUser, type TestUser, giveHealthConsent } from './helpers';
 
 // P3-10 · accepted progressions against local Supabase (BR-17, BR-18, BR-19, BR-25, D71, D79, D80). Week 1 starts on
 // Monday 23 Nov 2026 (Paris); its review is open from Sunday 29 Nov 18:00 until Wednesday 2 Dec.
@@ -29,6 +29,7 @@ afterAll(async () => {
 
 async function enrolled() {
   const user = await createTestUser({ metadata: { locale: 'en', timezone: 'Europe/Paris' } });
+  await giveHealthConsent(user);
   users.push(user);
   await startProgramme(
     user.client,
@@ -254,6 +255,7 @@ describe('decideSuggestion (BR-19, D79)', () => {
     });
     expect(await overrides(other)).toEqual([]);
     const stranger = await createTestUser({ metadata: { locale: 'en', timezone: 'Europe/Paris' } });
+    await giveHealthConsent(stranger);
     users.push(stranger);
     expect(await decideSuggestion(stranger.client, accept, OPEN)).toEqual({
       ok: false,

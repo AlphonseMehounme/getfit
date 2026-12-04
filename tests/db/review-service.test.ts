@@ -13,7 +13,7 @@ import {
   logSet,
   startSession,
 } from '../../apps/web/server/services/workout';
-import { anonClient, createTestUser, type TestUser } from './helpers';
+import { anonClient, createTestUser, type TestUser, giveHealthConsent } from './helpers';
 
 // P3-08 · the weekly review against local Supabase (PRD §6.9, D64, D67, D68, D72, D75, D77, D78, BR-27). Week 1
 // starts on Monday 23 Nov 2026 (Paris); its review is open from Sunday 29 Nov 18:00 to Wednesday 2 Dec 23:59:59.
@@ -29,6 +29,7 @@ afterAll(async () => {
 
 async function enrolled() {
   const user = await createTestUser({ metadata: { locale: 'en', timezone: 'Europe/Paris' } });
+  await giveHealthConsent(user);
   users.push(user);
   await startProgramme(
     user.client,
@@ -298,6 +299,7 @@ describe('saveReview (PRD §6.9)', () => {
 
   it('not enrolled, not a week and signed out', async () => {
     const user = await createTestUser({ metadata: { locale: 'en', timezone: 'Europe/Paris' } });
+    await giveHealthConsent(user);
     users.push(user);
     expect(await saveReview(user.client, review(), OPEN, noTrack)).toEqual({
       ok: false,

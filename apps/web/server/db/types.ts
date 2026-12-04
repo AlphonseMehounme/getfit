@@ -273,6 +273,7 @@ export type Database = {
           created_at: string;
           experience_level: Database['public']['Enums']['experience_level'] | null;
           first_name: string | null;
+          health_data_consent_at: string | null;
           height_cm: number | null;
           id: string;
           locale: Database['public']['Enums']['app_locale'];
@@ -288,6 +289,7 @@ export type Database = {
           created_at?: string;
           experience_level?: Database['public']['Enums']['experience_level'] | null;
           first_name?: string | null;
+          health_data_consent_at?: string | null;
           height_cm?: number | null;
           id: string;
           locale?: Database['public']['Enums']['app_locale'];
@@ -302,6 +304,7 @@ export type Database = {
           created_at?: string;
           experience_level?: Database['public']['Enums']['experience_level'] | null;
           first_name?: string | null;
+          health_data_consent_at?: string | null;
           height_cm?: number | null;
           id?: string;
           locale?: Database['public']['Enums']['app_locale'];
@@ -1280,6 +1283,7 @@ export type Database = {
       owns_user_programme: { Args: { target: string }; Returns: boolean };
       owns_workout_session: { Args: { target: string }; Returns: boolean };
       purge_expired: { Args: { p_now?: string }; Returns: Json };
+      withdraw_health_consent: { Args: { p_now: string }; Returns: undefined };
     };
     Enums: {
       app_locale: 'fr' | 'en';

@@ -49,6 +49,10 @@ async function logStrengthAAndLongRun(page: Page) {
   await expect(page).toHaveURL(/\/train\/run\/[0-9a-f-]{36}$/);
 }
 
+/** D105: the first check-in asks for consent to health data before its questions show. */
+const giveConsent = (page: Page) =>
+  page.getByRole('checkbox', { name: en.HealthConsent.label }).check();
+
 const scale = (page: Page, name: string, value: string) =>
   page.getByRole('group', { name }).getByText(value, { exact: true }).click();
 const save = async (page: Page) => {
@@ -75,6 +79,7 @@ test('PRD §6.9 AC / BR-27: a week with pain gets the cautious path, never a pro
   await expect(summary.locator('dl > div').nth(1)).toHaveText('Missed2');
 
   // Pain reported: the cautious message, "reduce or rest", no progression.
+  await giveConsent(page);
   await scale(page, R.checkIn.fatigue, '2');
   await scale(page, R.checkIn.sleep, '4');
   await page
@@ -165,6 +170,7 @@ test('BR-19 / D79: a full week at target offers +1 rep; accepted, the next week 
 
   await setNow(page, '2026-11-29T18:30:00+01:00');
   await page.goto(REVIEW);
+  await giveConsent(page);
   await scale(page, R.checkIn.fatigue, '2');
   await page
     .getByRole('group', { name: R.checkIn.pain })
@@ -227,6 +233,7 @@ test('PRD §6.3 / D68: Today shows the review card on Sunday evening until the r
   await page.goto('/today');
   await card.getByRole('link', { name: en.Today.reviewReady.action }).click();
   await expect(page).toHaveURL(REVIEW, { timeout: 15_000 });
+  await giveConsent(page);
   await scale(page, R.checkIn.fatigue, '2');
   await page
     .getByRole('group', { name: R.checkIn.pain })

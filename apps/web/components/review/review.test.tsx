@@ -121,7 +121,7 @@ describe('CheckInForm (PRD §6.9, D72)', () => {
   it('scales, pain and weight are sent as the server expects, with the device IDs', async () => {
     const save = vi.fn<SaveReview>(ok);
     const { container } = renderWithIntl(
-      <CheckInForm weekStart="2026-11-23" stored={null} units="metric" save={save} />,
+      <CheckInForm weekStart="2026-11-23" stored={null} units="metric" healthConsent save={save} />,
     );
     await expectNoAxeViolations(container);
     const user = userEvent.setup();
@@ -163,7 +163,13 @@ describe('CheckInForm (PRD §6.9, D72)', () => {
   it('pre-filled from the saved review; pain set to no sends no details; a weight in lb', async () => {
     const save = vi.fn<SaveReview>(ok);
     renderWithIntl(
-      <CheckInForm weekStart="2026-11-23" stored={stored} units="imperial" save={save} />,
+      <CheckInForm
+        weekStart="2026-11-23"
+        stored={stored}
+        units="imperial"
+        healthConsent
+        save={save}
+      />,
     );
     const user = userEvent.setup();
     expect((screen.getByLabelText('Where?') as HTMLSelectElement).value).toBe('knee');
@@ -205,6 +211,7 @@ describe('CheckInForm (PRD §6.9, D72)', () => {
           weight: null,
         }}
         units="metric"
+        healthConsent
         save={ok}
       />,
     );
@@ -222,7 +229,9 @@ describe('CheckInForm (PRD §6.9, D72)', () => {
 
   it('a weight out of range, a closed window and a failed save say so', async () => {
     const save = vi.fn<SaveReview>(async () => ({ ok: false, error: 'closed' }));
-    renderWithIntl(<CheckInForm weekStart="2026-11-23" stored={null} units="metric" save={save} />);
+    renderWithIntl(
+      <CheckInForm weekStart="2026-11-23" stored={null} units="metric" healthConsent save={save} />,
+    );
     const user = userEvent.setup();
     await user.type(screen.getByLabelText('Weight (kg, optional)'), '1000');
     await user.click(screen.getByRole('button', { name: 'Save check-in' }));
@@ -325,5 +334,82 @@ describe('CheckedIn and the review card', () => {
       'fr',
     );
     expect(screen.getByRole('link', { name: /Modifier ton bilan de la semaine 1/ })).toBeTruthy();
+  });
+});
+
+describe('CheckInForm without consent (D105)', () => {
+  it('asks only for notes until the box is ticked; nothing of health is sent', async () => {
+    const save = vi.fn<SaveReview>(async () => ({ ok: true }));
+    const { container } = renderWithIntl(
+      <CheckInForm
+        weekStart="2026-11-23"
+        stored={null}
+        units="metric"
+        healthConsent={false}
+        save={save}
+      />,
+    );
+    const box = screen.getByRole('checkbox', { name: /I agree that GetFit stores my weight/ });
+    expect((box as HTMLInputElement).checked).toBe(false);
+    expect(screen.queryByRole('group', { name: 'Fatigue' })).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'Yes' })).toBeNull();
+    expect(screen.queryByLabelText('Weight (kg, optional)')).toBeNull();
+    await expectNoAxeViolations(container);
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('Notes (optional)'), 'Busy week');
+    await user.click(screen.getByRole('button', { name: 'Save check-in' }));
+    await waitFor(() => expect(save).toHaveBeenCalledOnce());
+    expect(save).toHaveBeenCalledWith({
+      id: expect.stringMatching(UUID),
+      weekStart: '2026-11-23',
+      fatigue: null,
+      soreness: null,
+      sleep: null,
+      motivation: null,
+      pain: false,
+      painArea: null,
+      painNote: null,
+      weight: null,
+      notes: 'Busy week',
+    });
+  });
+
+  it('with nothing typed, the notes are empty too', async () => {
+    const save = vi.fn<SaveReview>(async () => ({ ok: true }));
+    renderWithIntl(
+      <CheckInForm
+        weekStart="2026-11-23"
+        stored={null}
+        units="metric"
+        healthConsent={false}
+        save={save}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Save check-in' }));
+    await waitFor(() => expect(save).toHaveBeenCalledOnce());
+    expect(save.mock.calls[0]![0]).toMatchObject({ fatigue: null, notes: null });
+  });
+
+  it('ticking the box shows the questions, and the save carries the consent', async () => {
+    const save = vi.fn<SaveReview>(async () => ({ ok: true }));
+    renderWithIntl(
+      <CheckInForm
+        weekStart="2026-11-23"
+        stored={null}
+        units="metric"
+        healthConsent={false}
+        save={save}
+      />,
+    );
+    const user = userEvent.setup();
+    await user.click(
+      screen.getByRole('checkbox', { name: /I agree that GetFit stores my weight/ }),
+    );
+    await user.click(
+      within(screen.getByRole('group', { name: 'Fatigue' })).getByRole('radio', { name: '2' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Save check-in' }));
+    await waitFor(() => expect(save).toHaveBeenCalledOnce());
+    expect(save.mock.calls[0]![0]).toMatchObject({ healthConsent: true, fatigue: 2 });
   });
 });

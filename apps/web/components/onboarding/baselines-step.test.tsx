@@ -16,12 +16,14 @@ const NONE: SavedBaselines = {
 };
 const UUID = /^[0-9a-f-]{36}$/;
 
-function renderStep(saved = NONE, units: 'metric' | 'imperial' = 'metric') {
+function renderStep(saved = NONE, units: 'metric' | 'imperial' = 'metric', consent = true) {
   const actions: StepActions = {
     save: vi.fn(async () => undefined),
     finish: vi.fn(async () => undefined),
   };
-  const view = renderWithIntl(<BaselinesStep saved={saved} units={units} actions={actions} />);
+  const view = renderWithIntl(
+    <BaselinesStep saved={saved} units={units} healthConsent={consent} actions={actions} />,
+  );
   return { ...view, actions };
 }
 
@@ -158,5 +160,45 @@ describe('BaselinesStep (PRD §6.2 step 6, BR-26)', () => {
         }),
       ),
     );
+  });
+
+  describe('D105: the weight is health data', () => {
+    const consentBox = () =>
+      screen.getByRole('checkbox', { name: /I agree that GetFit stores my weight/ });
+
+    it('without consent, the weight is hidden behind an unticked box, and left out of the save', async () => {
+      const { actions, container } = renderStep(
+        { ...NONE, weight: { id: 'w-1', weightKg: 60 } },
+        'metric',
+        false,
+      );
+      expect((consentBox() as HTMLInputElement).checked).toBe(false);
+      expect(screen.queryByLabelText('Weight (kg)')).toBeNull();
+      await expectNoAxeViolations(container);
+      await type('Pull-ups', '10');
+      await finish();
+      await waitFor(() => expect(actions.save).toHaveBeenCalledOnce());
+      const [, sent] = vi.mocked(actions.save).mock.calls[0]!;
+      // Left out, so a weight stored before D105 stays as it is.
+      expect(sent).not.toHaveProperty('weight');
+      expect(sent).not.toHaveProperty('healthConsent');
+      expect(sent).toMatchObject({ maxPullUps: { value: 10 } });
+    });
+
+    it('ticking the box shows the weight, and the save carries the consent', async () => {
+      const { actions } = renderStep(NONE, 'metric', false);
+      await userEvent.click(consentBox());
+      await type('Weight (kg)', '55');
+      await finish();
+      await waitFor(() => expect(actions.save).toHaveBeenCalledOnce());
+      const [, sent] = vi.mocked(actions.save).mock.calls[0]!;
+      expect(sent).toMatchObject({ healthConsent: true, weight: { value: 55, unit: 'kg' } });
+    });
+
+    it('once consent is on record, no box is shown', () => {
+      renderStep();
+      expect(screen.queryByRole('checkbox')).toBeNull();
+      expect(screen.getByLabelText('Weight (kg)')).toBeTruthy();
+    });
   });
 });

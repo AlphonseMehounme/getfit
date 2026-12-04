@@ -19,7 +19,7 @@ import {
   weightToKg,
 } from '@getfit/domain';
 import { type Track, track } from '@/lib/observability/analytics';
-import { reviewInputSchema } from '@/lib/validation/review';
+import { reviewInputSchema, storesHealthData } from '@/lib/validation/review';
 import type { DbClient } from '@/server/db/client';
 import {
   findReview,
@@ -30,6 +30,8 @@ import {
   upsertReview,
   upsertReviewWeight,
 } from '@/server/repositories/reviews';
+import { findHealthConsent } from '@/server/repositories/profiles';
+import { allowsHealthData } from './health-consent';
 import { describeSuggestion, longRunCeiling, withdrawOnPain } from './progression';
 import { loadSchedule, type ScheduleContext } from './schedule';
 
@@ -138,7 +140,10 @@ export async function getReview(client: DbClient, weekStart: string, clock: Cloc
   if (context === 'not_enrolled') return { kind: 'not_enrolled' as const };
   const week = programmeWeek(context, weekStart);
   if (!week) return { kind: 'not_a_week' as const };
-  const stored = await findReview(client, context.userId, week.monday);
+  const [stored, consentAt] = await Promise.all([
+    findReview(client, context.userId, week.monday),
+    findHealthConsent(client, context.userId),
+  ]);
   const computed = await computeReview(
     client,
     context,
@@ -153,6 +158,8 @@ export async function getReview(client: DbClient, weekStart: string, clock: Cloc
     weekNumber: week.weekNumber,
     state: reviewState(week.monday, context.now, context.profile.timezone),
     units: context.profile.preferred_units,
+    // D105: whether the check-in's health questions can be asked without the consent checkbox.
+    healthConsent: consentAt !== null,
     stored,
     ...computed,
     // D75: once answered, the offered change stays as it was (BR-19: one change per week).
@@ -186,7 +193,13 @@ export type SaveReviewResult =
   | { ok: true; reviewId: string }
   | {
       ok: false;
-      error: 'invalid_input' | 'not_signed_in' | 'not_enrolled' | 'not_a_week' | 'window_closed';
+      error:
+        | 'invalid_input'
+        | 'not_signed_in'
+        | 'not_enrolled'
+        | 'not_a_week'
+        | 'window_closed'
+        | 'consent_required';
     };
 
 export async function saveReview(
@@ -207,6 +220,11 @@ export async function saveReview(
   }
   const { data } = parsed;
   const now = clock.now();
+  // D105: the check-in's answers and weight are health data, stored only with consent.
+  const write = { storesHealthData: storesHealthData(data), healthConsent: data.healthConsent };
+  if (!(await allowsHealthData(client, context.userId, write, now))) {
+    return { ok: false, error: 'consent_required' };
+  }
   const stored = await findReview(client, context.userId, week.monday);
 
   // D77: the review's weight is one measurement, edited in place and soft-deleted when cleared.

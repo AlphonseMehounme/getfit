@@ -1,5 +1,6 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getLocale } from 'next-intl/server';
@@ -13,6 +14,7 @@ import { THEME_COOKIE, THEME_COOKIE_MAX_AGE_S } from '@/lib/theme';
 import { getRequestClock } from '@/server/request-clock';
 import { deleteAccount, type DeleteAccountResult } from '@/server/services/account';
 import { signOut } from '@/server/services/auth';
+import { withdrawHealthConsent, type WithdrawResult } from '@/server/services/health-consent';
 import { saveOnboardingStep } from '@/server/services/onboarding';
 import { savePreferences } from '@/server/services/settings';
 
@@ -33,6 +35,17 @@ export async function deleteAccountAction(input: unknown): Promise<DeleteAccount
     input,
     isLocale(locale) ? locale : defaultLocale,
   );
+}
+
+/** D107: withdraws consent to health data and erases it; the component refreshes the page. */
+export async function withdrawHealthConsentAction(): Promise<WithdrawResult> {
+  const result = await withdrawHealthConsent(
+    await createSupabaseServerClient(),
+    await getRequestClock(),
+  );
+  if (!result.ok) redirect(LOGIN_PATH);
+  revalidatePath(PROFILE_PATH);
+  return result;
 }
 
 const savedPath = (section: string) => `${PROFILE_PATH}?saved=${section}`;

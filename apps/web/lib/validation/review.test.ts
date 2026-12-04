@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reviewInputSchema } from './review';
+import { reviewInputSchema, storesHealthData } from './review';
 
 const valid = {
   id: '00000000-0000-4000-8000-000000000001',
@@ -68,5 +68,28 @@ describe('weekly review input (PRD §6.9, D72)', () => {
   it('a calendar date that exists, and no other field', () => {
     expect(reviewInputSchema.safeParse({ ...valid, weekStart: '2026-02-30' }).success).toBe(false);
     expect(reviewInputSchema.safeParse({ ...valid, extra: 1 }).success).toBe(false);
+  });
+});
+
+describe('D105: health data in a check-in', () => {
+  const none = {
+    ...valid,
+    fatigue: null,
+    sleep: null,
+    motivation: null,
+  };
+
+  const stores = (input: unknown) => storesHealthData(reviewInputSchema.parse(input));
+
+  it('a scale, pain or a weight stores health data; notes alone do not', () => {
+    expect(stores({ ...none, notes: 'Busy' })).toBe(false);
+    expect(stores(valid)).toBe(true);
+    expect(stores({ ...none, pain: true, painArea: 'knee' })).toBe(true);
+    expect(stores({ ...none, weight: { id: valid.id, value: 55, unit: 'kg' } })).toBe(true);
+  });
+
+  it('the consent is only ever `true`', () => {
+    expect(reviewInputSchema.safeParse({ ...valid, healthConsent: true }).success).toBe(true);
+    expect(reviewInputSchema.safeParse({ ...valid, healthConsent: false }).success).toBe(false);
   });
 });
