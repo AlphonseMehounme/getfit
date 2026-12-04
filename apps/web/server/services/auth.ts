@@ -1,3 +1,4 @@
+import { reportAlert } from '@/lib/observability/alerts';
 import { type Track, track } from '@/lib/observability/analytics';
 import type { DbClient } from '@/server/db/client';
 import {
@@ -25,10 +26,26 @@ const withinAuthLimit = (client: DbClient, ip: string, email: string) =>
     RATE_LIMITS.auth,
   );
 
-/** Logs the error code only: never the email address or any other personal field (AGENTS §12). */
-function fail(operation: string, error: { code?: string; status?: number }): AuthResult {
+type AuthOperation =
+  | 'sign-up'
+  | 'sign-in'
+  | 'sign-out'
+  | 'sign-out-others'
+  | 'reset-request'
+  | 'update-password'
+  | 'verify-email'
+  | 'verify-recovery';
+
+/**
+ * Logs and reports the error code only: never the email address or any other personal field (AGENTS §12). Only an
+ * unexpected error is an alert (D97); a wrong password, an unconfirmed email or a rate limit is the user's answer.
+ */
+function fail(operation: AuthOperation, error: { code?: string; status?: number }): AuthResult {
   const key = toAuthErrorKey(error);
-  if (key === 'unexpected') console.error(`[auth] ${operation} failed`, error.code ?? error.status);
+  if (key === 'unexpected') {
+    console.error(`[auth] ${operation} failed`, error.code ?? error.status);
+    reportAlert('auth_error', { operation, ...(error.code ? { code: error.code } : {}) });
+  }
   return { ok: false, error: key };
 }
 

@@ -18,7 +18,6 @@ const VALID: AnalyticsEvent[] = [
     name: 'workout_completed',
     properties: { workout_session_id: ID, status: 'partial', sets_logged: 7, duration_s: 1800 },
   },
-  { name: 'workout_abandoned', properties: { workout_session_id: ID } },
   {
     name: 'running_session_logged',
     properties: { running_session_id: ID, linked_to_programme: true },
@@ -31,7 +30,7 @@ const VALID: AnalyticsEvent[] = [
 ];
 
 describe('analytics events', () => {
-  it('PRD §12: covers the 12 product events', () => {
+  it('PRD §12: covers the 11 product events (D109: no workout_abandoned)', () => {
     expect(Object.keys(EVENT_SCHEMAS).sort()).toEqual(VALID.map((e) => e.name).sort());
   });
 
@@ -42,10 +41,17 @@ describe('analytics events', () => {
   it.each([
     ['an unknown property', { name: 'account_created', properties: { email: 'a@b.test' } }],
     ['free text', { name: 'progress_viewed', properties: { range: 'last week, sore knee' } }],
-    ['a non-UUID id', { name: 'workout_abandoned', properties: { workout_session_id: 'jane' } }],
+    [
+      'a non-UUID id',
+      { name: 'weekly_review_completed', properties: { weekly_review_id: 'jane' } },
+    ],
     ['a negative count', { name: 'onboarding_completed', properties: { skipped_steps: -1 } }],
     ['an unknown event', { name: 'pain_reported', properties: {} }],
-    ['missing properties', { name: 'workout_abandoned', properties: undefined }],
+    ['missing properties', { name: 'weekly_review_completed', properties: undefined }],
+    [
+      'the dropped event (D109)',
+      { name: 'workout_abandoned', properties: { workout_session_id: ID } },
+    ],
   ])('AGENTS §12: rejects %s at runtime', (_case, event) => {
     expect(() => parseEvent(event)).toThrow(InvalidEventError);
   });

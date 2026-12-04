@@ -1,8 +1,11 @@
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { checkLibrary } from '../../../../content/schema/library-check';
 import { readExerciseFiles } from '../../../../content/schema/load';
+import { reportAlert } from '@/lib/observability/alerts';
 import { MEDIA_BASE_PATH, resolveExerciseMedia } from './resolve';
+
+vi.mock('@/lib/observability/alerts', () => ({ reportAlert: vi.fn() }));
 
 const exercises = checkLibrary(
   readExerciseFiles(fileURLToPath(new URL('../../../../content', import.meta.url))),
@@ -38,6 +41,17 @@ describe('resolveExerciseMedia', () => {
     expect(resolveExerciseMedia('standing-calf-raise', 'lower', 'en')).toEqual({
       kind: 'fallback',
       category: 'lower',
+    });
+  });
+
+  it('D97: an unknown slug is reported as missing media; an intended fallback is not', () => {
+    vi.mocked(reportAlert).mockClear();
+    resolveExerciseMedia('chin-up', 'upper', 'en');
+    expect(reportAlert).not.toHaveBeenCalled();
+    resolveExerciseMedia('muscle-up', 'upper', 'en');
+    expect(reportAlert).toHaveBeenCalledExactlyOnceWith('media_missing', {
+      reason: 'not_in_manifest',
+      slug: 'muscle-up',
     });
   });
 

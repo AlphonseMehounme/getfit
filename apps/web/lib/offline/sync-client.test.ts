@@ -4,7 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deleteOfflineDb, type OfflineDb, openOfflineDb } from './db';
 import { enqueue, outboxStatus } from './outbox';
 import type { SyncRequest } from './protocol';
+import { reportAlert } from '@/lib/observability/alerts';
 import { createSyncClient, type Send, SYNC_INTERVAL_MS } from './sync-client';
+
+vi.mock('@/lib/observability/alerts', () => ({ reportAlert: vi.fn() }));
 
 const NOW = new Date('2026-11-23T07:00:00Z');
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -88,8 +91,16 @@ describe('the sync client (D89, PRD §12)', () => {
     await client.flush();
     expect(onStatus).toHaveBeenLastCalledWith('saved');
     await client.flush();
+    expect(reportAlert).not.toHaveBeenCalled();
     await client.flush();
     expect(onStatus).toHaveBeenLastCalledWith('failed');
+    // D97: each write the device gives up on is reported once, at its third failure, with its kind and ID only.
+    expect(vi.mocked(reportAlert).mock.calls).toEqual([
+      ['sync_failed', { where: 'device', write_kind: expect.any(String), write_id: id(1) }],
+      ['sync_failed', { where: 'device', write_kind: expect.any(String), write_id: id(2) }],
+    ]);
+    await client.flush();
+    expect(reportAlert).toHaveBeenCalledTimes(2);
     const server = fakeServer();
     send.mockImplementation(server.send);
     await client.retry();

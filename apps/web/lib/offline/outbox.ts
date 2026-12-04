@@ -37,14 +37,20 @@ export async function settle(db: OfflineDb, results: readonly SyncResult[]): Pro
     .delete();
 }
 
-/** One more failed send for each of these writes. */
-export async function recordFailure(db: OfflineDb, seqs: readonly number[]): Promise<void> {
+/** One more failed send for each of these writes. Returns those that have just reached the limit (D89, D97). */
+export async function recordFailure(
+  db: OfflineDb,
+  seqs: readonly number[],
+): Promise<{ id: string; kind: WriteKind }[]> {
+  const reached: { id: string; kind: WriteKind }[] = [];
   await db.outbox
     .where('seq')
     .anyOf([...seqs])
     .modify((entry) => {
       entry.attempts += 1;
+      if (entry.attempts === MAX_ATTEMPTS) reached.push({ id: entry.id, kind: entry.kind });
     });
+  return reached;
 }
 
 /** Retry: the count starts again. */

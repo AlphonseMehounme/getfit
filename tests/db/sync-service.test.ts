@@ -6,6 +6,7 @@ import {
   type SyncWrite,
   type WriteKind,
 } from '../../apps/web/lib/offline/protocol';
+import { reportAlert } from '../../apps/web/lib/observability/alerts';
 import type { Track } from '../../apps/web/lib/observability/analytics';
 import { startProgramme } from '../../apps/web/server/services/enrolment';
 import { getToday } from '../../apps/web/server/services/schedule';
@@ -13,6 +14,9 @@ import { applySyncBatch } from '../../apps/web/server/services/sync';
 import { handleSyncRequest } from '../../apps/web/server/services/sync-request';
 import { getWorkout } from '../../apps/web/server/services/workout';
 import { anonClient, createTestUser, type TestUser } from './helpers';
+
+// D97: alerts are checked, not sent.
+vi.mock('../../apps/web/lib/observability/alerts', () => ({ reportAlert: vi.fn() }));
 
 // P4-04a · `POST /api/sync` against local Supabase (PRD §12, D86, D89, D91, D102, D103).
 // Week 1 starts on Monday 23 Nov 2026 (Paris). The device logged offline in the morning and syncs at 09:00.
@@ -222,6 +226,12 @@ describe('D91: two devices, the latest version wins', () => {
       { name: 'sync_conflict', properties: { record_type: 'workout_set', record_id: set.id } },
       user.id,
     );
+    // D97: the kept write is an alert, with its kind and ID only.
+    expect(reportAlert).toHaveBeenCalledWith('sync_conflict', {
+      outcome: 'conflict',
+      write_kind: 'set.upsert',
+      write_id: stale.id,
+    });
 
     expect(
       statuses(await sync(user, [write('set.upsert', '08:20:00', { ...set, actualReps: 5 })])),

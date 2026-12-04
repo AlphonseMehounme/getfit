@@ -47,6 +47,24 @@ test('PRD §8 QA rule 6: every exercise page shows its own image or its intentio
   }
 });
 
+test.describe('a failed image', () => {
+  // The service worker serves exercise media from its cache (D95); here the image must really fail.
+  test.use({ serviceWorkers: 'block' });
+
+  test('PRD §8 / D97: an image that fails to load shows its category fallback, never a broken image', async ({
+    page,
+  }) => {
+    await startOnMonday(page);
+    // The pull-up's image can't be fetched (a missing file, a failed download).
+    await page.route(/pull-up\.jpg/, (route) => route.abort());
+    await page.goto('/library/pull-up');
+    await expect(
+      page.getByRole('img', { name: 'Pull-up: illustration coming soon' }),
+    ).toBeVisible();
+    await expect(page.locator('main img')).toHaveCount(0);
+  });
+});
+
 test('PRD §6.7 AC: "traction" and "pull-up" find the pull-up; a filter narrows; Clear resets', async ({
   page,
 }) => {

@@ -27,7 +27,7 @@ export const EVENT_SCHEMAS = {
     sets_logged: count,
     duration_s: count,
   }),
-  workout_abandoned: props({ workout_session_id: id }),
+  // D109: no `workout_abandoned`; abandonment is a 24 h PostHog funnel from `workout_started` to `workout_completed`.
   running_session_logged: props({ running_session_id: id, linked_to_programme: z.boolean() }),
   weekly_review_completed: props({ weekly_review_id: id }),
   programme_completed: props({ user_programme_id: id }),
