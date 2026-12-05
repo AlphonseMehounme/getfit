@@ -83,6 +83,18 @@ that runs for users. The app's own Zod is 4.6.7, already patched.
 
 After the overrides: 3 moderate (2 `minimatch`, 1 `glob`), all recorded above.
 
+**5 Dec 2026, its own PR:** three new advisories appeared, and the two majors deferred above were taken:
+
+| Advisory | Where | Result |
+|---|---|---|
+| `cross-spawn` < 7.1.1 (high) | ESLint | ✅ pinned to 7.1.2 (same major) |
+| `glob` ≤ 14.0.5 (moderate: absolute `ignore` bypassed when the path has braces) | Serwist's and Sentry's build tools | ✅ pinned to 14.0.7 |
+| `minimatch` ≤ 11.0.7 (moderate: `escape()`) | typescript-eslint, glob | ✅ pinned to 11.0.10 |
+
+glob 14 and minimatch 11 are majors, but their consumers call only `glob()`, `minimatch()` and `Minimatch`, which are
+unchanged. Checked by: the build; the service worker precaching all 14 media files and icons; lint; the PWA E2E tests;
+and the Vercel preview's source-map upload. **After: no known vulnerabilities.**
+
 ## 7. Hosted Auth settings (D84), **AL**
 
 In the Supabase dashboard (Authentication), for the hosted project:
