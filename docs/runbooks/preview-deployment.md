@@ -79,7 +79,8 @@ Project Settings:
 | Node.js version | **26.x** (the repository's `engines`). If Vercel doesn't offer 26 yet, stop: changing the Node version needs its own ADR (AGENTS §2). |
 | Region | an EU region (Frankfurt or Paris), next to the database (D17) |
 
-The media check blocks a **production** build while placeholder images remain (D18). Previews are allowed.
+The media check blocks placeholder images only in a **public** release (`GETFIT_RELEASE=public`, D81). The beta, the
+default, allows them on previews and production. Production itself: [`production-deployment.md`](production-deployment.md).
 
 ### Environment variables
 
@@ -95,6 +96,7 @@ Set these in Vercel → Settings → Environment Variables. The names are docume
 | `POSTHOG_API_KEY` | ✓ | ✓ | Server-side only (ADR 0006) |
 | `POSTHOG_HOST` | ✓ | ✓ | `https://eu.i.posthog.com` (D17) |
 | `GETFIT_TEST_NOW` | optional | **never** | A fixed day for a preview (D20). A production build fails if it is set. |
+| `GETFIT_RELEASE` | leave unset | `beta` | D81: unset means beta. The full production list is in `production-deployment.md` |
 
 Leave "Automatically expose System Environment Variables" on: the app reads `VERCEL_ENV` and
 `VERCEL_BRANCH_URL`.
@@ -137,7 +139,7 @@ This is the Phase 1 exit (PRD §14).
 | "Redirect URL not allowed", or the link lands on the Site URL | The preview wildcard is missing from Supabase redirect URLs | Add `https://*-<team>.vercel.app/**` |
 | Confirming says the link is invalid or expired | Default Supabase templates in use | Copy the repository's templates (section 1, step 4) |
 | No email arrives | Built-in sender: not an organisation member, or the hourly limit was reached | Use an organisation member's address, wait, or configure SMTP |
-| The build fails at "media check" | A production build with placeholder images (D18) | Expected until the commissioned set lands; previews are fine |
+| The build fails at "media check" | `GETFIT_RELEASE=public` with placeholder images (D81) | Leave it unset, or `beta`, until the commissioned set lands |
 | The build fails with "GETFIT_TEST_NOW is set" | The test clock is set on Production | Remove it from Production (D20) |
 | Today shows "Your programme starts on …" | Enrolled with "Start Monday" before week 1 | Wait, use "Start this week", or set the preview test clock |
 | Elapsed time is 0:00 after a reload, or a saved workout lasts 0 min | `GETFIT_TEST_NOW` is set: the test clock is frozen, so no time passes on the server | Expected. Check time-based behaviour without the test clock, on a real strength day (section 3, step 3) |

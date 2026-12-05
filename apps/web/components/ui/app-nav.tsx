@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils/cn';
 
 // PRD §9 navigation: a bottom bar on mobile, a sidebar from `md`. It renders only the destinations it is
@@ -21,7 +22,7 @@ export interface NavItem {
 const isCurrent = (pathname: string, href: string) =>
   pathname === href || pathname.startsWith(`${href}/`);
 
-export function AppNav({ items }: { items: readonly NavItem[] }) {
+export function AppNav({ items, brand }: { items: readonly NavItem[]; brand?: ReactNode }) {
   const t = useTranslations('Nav');
   const pathname = usePathname();
 
@@ -33,6 +34,8 @@ export function AppNav({ items }: { items: readonly NavItem[] }) {
         'md:static md:w-56 md:shrink-0 md:border-t-0 md:border-r md:pb-0',
       )}
     >
+      {/* The sidebar's first row (D100: the product name and the "Beta" label); the mobile bar has no room for it. */}
+      {brand ? <div className="hidden px-7 pt-6 pb-2 md:block">{brand}</div> : null}
       <ul className="flex justify-around md:flex-col md:gap-1 md:p-4">
         {items.map(({ href, label, icon: Icon, desktopOnly }) => {
           const current = isCurrent(pathname, href);

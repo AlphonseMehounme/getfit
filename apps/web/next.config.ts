@@ -4,6 +4,7 @@ import type { NextConfig } from 'next';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { assertNoTestClockInBuild } from './server/clock';
+import { assertReleaseInBuild } from './server/config/release';
 import { securityHeaders } from './server/config/security-headers';
 import { assertRateLimitSecretInBuild } from './server/rate-limit';
 
@@ -37,6 +38,7 @@ export default function nextConfigFor(phase: string) {
   if (phase === PHASE_PRODUCTION_BUILD) {
     assertNoTestClockInBuild(process.env);
     assertRateLimitSecretInBuild(process.env);
+    assertReleaseInBuild(process.env);
   }
   return config;
 }

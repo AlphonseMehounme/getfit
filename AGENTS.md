@@ -125,7 +125,8 @@ Report the results honestly. Never claim a check passed if it was not run.
   filename guessing, or by reusing another exercise's image.
 - Every manifest entry: file, width, height, `alt.fr`, `alt.en`, licence, source, `status`
   (`placeholder` | `final` | `fallback`), `verified_by`.
-- Prototype images are `placeholder` only (D18): allowed in local and preview builds, blocked in production builds.
+- Prototype images are `placeholder` only (D18): allowed in local, preview and beta builds, blocked in the public
+  release (`GETFIT_RELEASE=public`, D81).
   `traction` → `pull-up` only; `course` → `long-run` only. `mollets.jpg` and `pont-fessier-reference.jpg` are rejected (D19).
 - Missing or rejected media shows the category fallback ("Illustration coming soon"), never another exercise's image.
 - Adding or renaming media requires a manifest update and a passing `pnpm media:check`.

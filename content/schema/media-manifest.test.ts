@@ -28,14 +28,14 @@ const source = (slug: string) => {
 };
 
 describe('content/media/manifest.json', () => {
-  it('passes media QA in development', () => {
-    expect(checkMedia({ manifest: raw, exercises, files, production: false })).toEqual([]);
+  it('D81: passes media QA in the beta, placeholders included', () => {
+    expect(checkMedia({ manifest: raw, exercises, files, release: 'beta' })).toEqual([]);
   });
 
-  it('rule 7 / D18: blocks a production build while placeholders remain', () => {
-    const errors = checkMedia({ manifest: raw, exercises, files, production: true });
+  it('rule 7 / D81: blocks the public release while placeholders remain', () => {
+    const errors = checkMedia({ manifest: raw, exercises, files, release: 'public' });
     expect(errors).toHaveLength(10);
-    expect(errors.every((e) => e.endsWith('(rule 7, D18)'))).toBe(true);
+    expect(errors.every((e) => e.endsWith('(rule 7, D81)'))).toBe(true);
   });
 
   it('PRD §4: 10 placeholders and 9 intentional fallbacks', () => {

@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { ClearUserCaches } from '@/components/auth/clear-user-caches';
+import { BetaBadge } from '@/components/layout/beta-badge';
 import { LegalLinks } from '@/components/legal/legal-document';
 import { Notice } from '@/components/ui/notice';
 import { LOGIN_PATH, SIGN_UP_PATH } from '@/lib/auth/paths';
+import { currentRelease } from '@/server/config/release';
 
 // D93: after an account is deleted, the landing page confirms it (`?account=deleted`).
 export default async function LandingPage({
@@ -25,7 +27,11 @@ export default async function LandingPage({
           <ClearUserCaches />
         </>
       ) : null}
-      <h1 className="text-accent text-4xl font-semibold tracking-tight">{t('title')}</h1>
+      {/* D100: the beta is labelled from the first screen. */}
+      <div className="flex items-center gap-3">
+        <h1 className="text-accent text-4xl font-semibold tracking-tight">{t('title')}</h1>
+        <BetaBadge release={currentRelease()} />
+      </div>
       <p className="text-2xl font-medium">{t('tagline')}</p>
       <p className="text-muted text-lg">{t('subtitle')}</p>
       <div className="mt-4 flex flex-wrap gap-3">

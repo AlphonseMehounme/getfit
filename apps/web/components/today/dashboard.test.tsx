@@ -33,8 +33,18 @@ const DAY: Day = {
 };
 
 describe('TodayHeader (D37)', () => {
+  it('D100: shows the "Beta" label on mobile in the beta, and not in the public release', () => {
+    const beta = renderWithIntl(<TodayHeader view={DAY} release="beta" />);
+    const badge = screen.getByText('Beta');
+    expect(badge.className).toContain('md:hidden');
+    expect(badge.parentElement?.textContent).toContain(DAY.programmeTitle);
+    beta.unmount();
+    renderWithIntl(<TodayHeader view={DAY} release="public" />);
+    expect(screen.queryByText('Beta')).toBeNull();
+  });
+
   it('greets by name, with the week and the progress ring (D63: 0% from day one)', async () => {
-    const { container } = renderWithIntl(<TodayHeader view={DAY} />);
+    const { container } = renderWithIntl(<TodayHeader view={DAY} release="public" />);
     expect(screen.getByRole('heading', { level: 1, name: 'Hello, Alex' })).toBeTruthy();
     expect(screen.getByText('Week 1 of 8 · Transition')).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Programme progress: 0%' })).toBeTruthy();
@@ -45,6 +55,7 @@ describe('TodayHeader (D37)', () => {
   it('without a first name, and with progress made', () => {
     renderWithIntl(
       <TodayHeader
+        release="public"
         view={{
           ...DAY,
           firstName: null,
@@ -65,6 +76,7 @@ describe('TodayHeader (D37)', () => {
   it('progress that cannot be computed shows "—"', () => {
     renderWithIntl(
       <TodayHeader
+        release="public"
         view={{ ...DAY, programmeProgress: { available: false, reason: 'no_scheduled_sessions' } }}
       />,
     );
