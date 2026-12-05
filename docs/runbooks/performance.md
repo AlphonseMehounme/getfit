@@ -27,6 +27,9 @@ The field side (real users, Sentry) is in `docs/runbooks/alerts.md`: Today's p75
 
   Reports land in `perf/reports/` (ignored by git). A laptop under load measures slower than CI, so CI is the
   reference.
+- **Supabase in CI** starts through `scripts/ci/start-supabase.sh`. GitHub's runners sometimes fail to pull an image
+  ("Rate exceeded") and then to bind a port ("address already in use"). The script stops and removes the stack and
+  retries, up to 3 times. A real failure, such as a broken migration, still fails every attempt.
 
 ## How it works
 
@@ -46,6 +49,11 @@ The pass and fail rules are pure functions in `perf/budget.ts`, unit-tested.
    - the workout's exercise image is the largest paint, so it loads eagerly at high priority (`ExerciseMedia eager`);
    - Today and Progress keep their loading skeletons. With real throttling, their streamed content paints in about
      1.5 s.
+   - **Charts draw only when they near the screen** (`components/ui/charts/in-view.tsx`), and Recharts is loaded only
+     then (`next/dynamic`). Progress scored 86 to 92 in CI while its charts were drawn during the load. A placeholder
+     keeps each drawing's height, so nothing shifts, and every chart's summary and table are there from the start.
+     Lighthouse doesn't scroll, so drawing a chart isn't in the measurement; on a phone it happens later, as its own
+     task, when the user scrolls down.
 3. **JavaScript over the limit:** find what grew (the report's "Reduce unused JavaScript", or the build output). Split
    or defer it.
 
@@ -59,7 +67,8 @@ git add perf/baseline.json
 ```
 
 The baseline was first measured on 5 Dec 2026 (P4-17): Today 319 KB, the workout screen 330 KB, Progress 408 KB of
-scripts transferred.
+scripts transferred. On 5 Dec 2026 Progress was **lowered** to 298 KB, after its charts were deferred, so the saving
+can't quietly grow back. A baseline goes down by editing `perf/baseline.json` the same way.
 
 ## The Firefox "preloaded but not used" font warning
 

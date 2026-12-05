@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@/test/chart-shim';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import Link from 'next/link';
 import { describe, expect, it } from 'vitest';
 import { expectNoAxeViolations, renderWithIntl } from '@/test/render';
@@ -34,19 +34,26 @@ describe('LineChart', () => {
         .getAllByRole('row')
         .map((r) => r.textContent),
     ).toEqual(['DateReps', '23 Nov6 reps', '30 Nov8 reps']);
-    expect(
-      container.querySelector('[aria-hidden="true"] .recharts-responsive-container'),
-    ).not.toBeNull();
+    // D96: the drawing (Recharts) loads on demand, in a placeholder of its height until then.
+    await waitFor(() =>
+      expect(
+        container.querySelector('[aria-hidden="true"] .recharts-responsive-container'),
+      ).not.toBeNull(),
+    );
+    expect(container.querySelector('[data-chart-placeholder]')).toBeNull();
     await expectNoAxeViolations(container);
   });
 
-  it('BR-26: the baseline is a labelled reference, listed first in the table, never a point', () => {
-    renderWithIntl(
+  it('BR-26: the baseline is a labelled reference, listed first in the table, never a point', async () => {
+    const { container } = renderWithIntl(
       <LineChart {...base} points={points} baseline={{ value: 7, label: '20 Nov' }} invertY />,
     );
     const rows = within(screen.getByRole('table')).getAllByRole('row');
     expect(rows[1]!.textContent).toBe('Baseline: 20 Nov7 reps');
     expect(rows).toHaveLength(4);
+    await waitFor(() =>
+      expect(container.querySelector('.recharts-responsive-container')).not.toBeNull(),
+    );
   });
 
   it('French baseline label', () => {
