@@ -37,6 +37,8 @@ interface ExerciseMediaProps {
   exerciseName: string;
   /** Rendered width hint for responsive images, e.g. "6rem" for a thumbnail. */
   sizes?: string;
+  /** P4-17 · D96: the page's main image (its largest paint): fetched at once, first, not lazily. */
+  eager?: boolean;
   className?: string;
 }
 
@@ -44,6 +46,7 @@ export function ExerciseMedia({
   media,
   exerciseName,
   sizes = '100vw',
+  eager = false,
   className,
 }: ExerciseMediaProps) {
   const t = useTranslations('Media');
@@ -72,6 +75,7 @@ export function ExerciseMedia({
           height={media.height}
           alt={media.alt}
           sizes={sizes}
+          {...(eager ? { loading: 'eager' as const, fetchPriority: 'high' as const } : {})}
           className="size-full object-contain"
           ref={image}
           onError={() => fail(media.slug)}

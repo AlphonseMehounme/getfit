@@ -55,7 +55,14 @@ export function ExerciseStep({
       ) : null}
       {/* A thumbnail beside the target keeps the set rows in view on a 360 px phone (PRD §9). */}
       <div className="flex items-center gap-4">
-        <ExerciseMedia media={media} exerciseName={name} sizes="8rem" className="w-32 shrink-0" />
+        {/* P4-17 · D96: one exercise per screen, so its image is the screen's largest paint. */}
+        <ExerciseMedia
+          media={media}
+          exerciseName={name}
+          sizes="8rem"
+          eager
+          className="w-32 shrink-0"
+        />
         <div className="flex flex-col gap-1">
           <p className="text-4xl font-semibold tabular-nums">{target}</p>
           {progressed ? <ProgressedLabel /> : null}
