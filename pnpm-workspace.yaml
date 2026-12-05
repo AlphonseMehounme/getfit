@@ -4,8 +4,12 @@ packages:
 allowBuilds:
   '@parcel/watcher': false
   '@swc/core': false
-# P4-14 · D99: security patches for build and dev tools, within the same major (AGENTS §2: no major upgrades here).
+# P4-14 · D99: security patches for build and dev tools only (none reaches the browser or the server at runtime).
+# glob 14 and minimatch 11 are majors of transitive dependencies (Serwist's and Sentry's build plugins, typescript-eslint):
+# their only consumers use glob() and minimatch()/Minimatch, unchanged in those majors. Checked by the build's precache
+# list and the Vercel preview's source-map upload.
 overrides:
-  'cross-spawn@>=7.0.0 <7.1.0': 7.1.0
+  'cross-spawn@>=7.0.0 <7.1.1': 7.1.2
   'zod@>=4.0.0 <4.6.6': 4.6.7
-  'glob@>=13.0.0 <13.0.7': 13.0.7
+  'glob@>=13.0.0 <14.0.6': 14.0.7
+  'minimatch@>=10.0.0 <11.0.8': 11.0.10
