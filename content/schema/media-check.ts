@@ -1,5 +1,6 @@
 import { normaliseTerm, type Exercise } from './exercise.ts';
 import { DEV_ONLY_LICENCE, FINAL_SIZE, hasFile, mediaManifestSchema } from './media.ts';
+import type { Release } from './release.ts';
 
 // PRD §8 media QA, rules 1–5 and 7 (rule 6, the per-page Playwright check, ships with the library page; D27).
 // Pure: the CLI probes the files and passes what it found.
@@ -12,11 +13,11 @@ export interface MediaCheckInput {
   exercises: readonly Exercise[];
   /** Every file in `public/media/exercises/`, by file name. */
   files: ReadonlyMap<string, ProbedFile>;
-  /** D18 / rule 7: true for a production build. */
-  production: boolean;
+  /** Rule 7 (D81, amending D18): the public launch blocks placeholders; the beta allows them. */
+  release: Release;
 }
 
-export function checkMedia({ manifest, exercises, files, production }: MediaCheckInput): string[] {
+export function checkMedia({ manifest, exercises, files, release }: MediaCheckInput): string[] {
   const parsed = mediaManifestSchema.safeParse(manifest);
   if (!parsed.success) {
     return parsed.error.issues.map((i) => `manifest ${i.path.join('.')}: ${i.message}`);
@@ -87,9 +88,10 @@ export function checkMedia({ manifest, exercises, files, production }: MediaChec
       fail(`licence "${DEV_ONLY_LICENCE}" is allowed only on a placeholder (D27)`);
     }
 
-    // Rule 7 / D18: placeholders never reach a production build.
-    if (production && entry.status === 'placeholder') {
-      fail('placeholder media is blocked in production builds (rule 7, D18)');
+    // Rule 7 (D81, amending D18): placeholders never reach the public launch. Rejected files (D19) fail in every
+    // release, above.
+    if (release === 'public' && entry.status === 'placeholder') {
+      fail('placeholder media is blocked in a public release (rule 7, D81)');
     }
   }
 

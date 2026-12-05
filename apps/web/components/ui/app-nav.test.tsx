@@ -35,6 +35,16 @@ describe('AppNav', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('D100: the brand row shows in the sidebar only, and only when given', () => {
+    const { unmount } = renderWithIntl(<AppNav items={ITEMS} brand={<span>GetFit</span>} />);
+    const row = screen.getByText('GetFit').parentElement;
+    expect(row?.className).toContain('hidden');
+    expect(row?.className).toContain('md:block');
+    unmount();
+    renderWithIntl(<AppNav items={ITEMS} />);
+    expect(screen.queryByText('GetFit')).toBeNull();
+  });
+
   it('marks the current page, including its sub-pages', () => {
     pathname.current = '/programme/week/3';
     renderWithIntl(<AppNav items={ITEMS} />);

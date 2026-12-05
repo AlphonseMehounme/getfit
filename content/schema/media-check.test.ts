@@ -38,13 +38,13 @@ function manifest(
 const run = (
   m: unknown,
   files: Record<string, ProbedFile> = { 'pull-up.jpg': { width: 99, height: 78, format: 'jpeg' } },
-  production = false,
+  release: 'beta' | 'public' = 'beta',
 ) =>
   checkMedia({
     manifest: m,
     exercises: [pullUp, plank],
     files: new Map(Object.entries(files)),
-    production,
+    release,
   });
 
 const valid = () =>
@@ -164,11 +164,26 @@ describe('checkMedia', () => {
     ]);
   });
 
-  it('rule 7 / D18: placeholders fail a production build and pass otherwise', () => {
-    expect(run(valid(), undefined, false)).toEqual([]);
-    expect(run(valid(), undefined, true)).toEqual([
-      'pull-up: placeholder media is blocked in production builds (rule 7, D18)',
+  it('rule 7 / D81: placeholders fail a public release and pass in the beta', () => {
+    expect(run(valid(), undefined, 'beta')).toEqual([]);
+    expect(run(valid(), undefined, 'public')).toEqual([
+      'pull-up: placeholder media is blocked in a public release (rule 7, D81)',
     ]);
+  });
+
+  it('D19 / D81: a rejected file fails in the beta as in the public release', () => {
+    const rejected = manifest(
+      {
+        'pull-up': asset('pull-up', { file: 'pull-up.jpg' }),
+        plank: { status: 'fallback', reason: 'None.' },
+      },
+      [{ file: 'pull-up.jpg', reason: 'Does not show the movement.' }],
+    );
+    for (const release of ['beta', 'public'] as const) {
+      expect(run(rejected, undefined, release)).toContain(
+        'pull-up: file "pull-up.jpg" is rejected (rule 3, D19)',
+      );
+    }
   });
 
   it('AGENTS §8: a file that is not in the manifest fails', () => {

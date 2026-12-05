@@ -246,6 +246,10 @@
     "decrease": "Diminuer : {label}",
     "increase": "Augmenter : {label}"
   },
+  "Release": {
+    "product": "GetFit",
+    "beta": "Bêta"
+  },
   "Nav": {
     "label": "Navigation principale",
     "today": "Aujourd’hui",

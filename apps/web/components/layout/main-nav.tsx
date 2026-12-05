@@ -2,6 +2,7 @@
 
 import { BookOpen, CalendarDays, ChartLine, Dumbbell, House, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { AppNav, type NavItem } from '@/components/ui/app-nav';
 import {
   HOME_PATH,
@@ -15,7 +16,7 @@ import {
 // PRD §9 navigation: only destinations that exist are listed (AGENTS §9: no dead links).
 // A client component, because icons are components
 // and can't be passed from a server component.
-export function MainNav() {
+export function MainNav({ brand }: { brand?: ReactNode }) {
   const t = useTranslations('Nav');
   const items: NavItem[] = [
     { href: HOME_PATH, label: t('today'), icon: House },
@@ -27,5 +28,5 @@ export function MainNav() {
     { href: LIBRARY_PATH, label: t('library'), icon: BookOpen, desktopOnly: true },
     { href: PROFILE_PATH, label: t('profile'), icon: User },
   ];
-  return <AppNav items={items} />;
+  return <AppNav items={items} brand={brand} />;
 }

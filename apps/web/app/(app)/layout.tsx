@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
+import { SidebarBrand } from '@/components/layout/beta-badge';
 import { MainNav } from '@/components/layout/main-nav';
 import { redirectToLogin } from '@/lib/auth/redirect-to-login';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { currentRelease } from '@/server/config/release';
 import { getCurrentUser } from '@/server/services/auth';
 
 // D8 / PRD §6.1: every route in this group needs a signed-in user. proxy.ts redirects first;
@@ -11,7 +13,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="md:flex md:min-h-dvh">
-      <MainNav />
+      <MainNav brand={<SidebarBrand release={currentRelease()} />} />
       <main className="mx-auto w-full max-w-2xl px-4 pt-8 pb-28 md:pb-8">{children}</main>
     </div>
   );
