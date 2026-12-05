@@ -1,19 +1,18 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import {
-  CartesianGrid,
-  Line,
-  LineChart as RechartsLineChart,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import dynamic from 'next/dynamic';
 import { ChartFigure, PointsTable } from './chart-figure';
-import { TOOLTIP_PROPS, tooltipFormatter } from './tooltip-style';
-import { AXIS_TICK, CHART_HEIGHT, type SeriesChartProps } from './types';
+import { WhenInView } from './in-view';
+import { ChartDrawingPlaceholder } from './placeholder';
+import type { SeriesChartProps } from './types';
+
+// D96: Recharts is loaded only when a chart has data to draw, after the page is usable. The placeholder keeps the
+// drawing's height, so nothing shifts when it arrives.
+const LineChartDrawing = dynamic(
+  () => import('./line-chart-drawing').then((m) => m.LineChartDrawing),
+  { ssr: false, loading: ChartDrawingPlaceholder },
+);
 
 // Design-system line chart (PRD §6.8: performance over time). One series in the accent colour, with no animation
 // (PRD §9, reduced motion). A baseline is a labelled reference line, never a point of the series (BR-26).
@@ -53,52 +52,16 @@ export function LineChart({
         />
       }
     >
-      <ResponsiveContainer
-        width="100%"
-        height={CHART_HEIGHT}
-        initialDimension={{ width: 320, height: CHART_HEIGHT }}
-      >
-        <RechartsLineChart
-          // The drawing is hidden; the table is its accessible version (PRD §12), so the SVG takes no focus.
-          accessibilityLayer={false}
-          data={[...points]}
-          margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
-        >
-          <CartesianGrid stroke="var(--border)" vertical={false} />
-          <XAxis dataKey="label" tick={AXIS_TICK} stroke="var(--border)" tickLine={false} />
-          <YAxis
-            reversed={invertY}
-            tick={AXIS_TICK}
-            tickFormatter={formatValue}
-            stroke="var(--border)"
-            tickLine={false}
-            width={56}
-            domain={['auto', 'auto']}
-          />
-          <Tooltip {...TOOLTIP_PROPS} formatter={tooltipFormatter(formatValue, valueLabel)} />
-          {baseline ? (
-            <ReferenceLine
-              y={baseline.value}
-              stroke="var(--muted)"
-              strokeDasharray="4 4"
-              label={{
-                value: t('baseline', { label: baseline.label }),
-                fill: 'var(--muted)',
-                fontSize: 12,
-                position: 'insideTopLeft',
-              }}
-            />
-          ) : null}
-          <Line
-            type="monotone"
-            dataKey="value"
-            stroke="var(--accent)"
-            strokeWidth={2}
-            dot={{ r: 3, fill: 'var(--accent)' }}
-            isAnimationActive={false}
-          />
-        </RechartsLineChart>
-      </ResponsiveContainer>
+      <WhenInView>
+        <LineChartDrawing
+          points={points}
+          formatValue={formatValue}
+          valueLabel={valueLabel}
+          baseline={baseline}
+          baselineLabel={baseline ? t('baseline', { label: baseline.label }) : undefined}
+          invertY={invertY}
+        />
+      </WhenInView>
     </ChartFigure>
   );
 }

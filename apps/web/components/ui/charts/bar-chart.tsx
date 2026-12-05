@@ -1,17 +1,16 @@
 'use client';
 
-import {
-  Bar,
-  BarChart as RechartsBarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import dynamic from 'next/dynamic';
 import { ChartFigure, PointsTable } from './chart-figure';
-import { TOOLTIP_PROPS, tooltipFormatter } from './tooltip-style';
-import { AXIS_TICK, CHART_HEIGHT, type SeriesChartProps } from './types';
+import { WhenInView } from './in-view';
+import { ChartDrawingPlaceholder } from './placeholder';
+import type { SeriesChartProps } from './types';
+
+// D96: Recharts is loaded only when a chart has data to draw (see line-chart.tsx).
+const BarChartDrawing = dynamic(
+  () => import('./bar-chart-drawing').then((m) => m.BarChartDrawing),
+  { ssr: false, loading: ChartDrawingPlaceholder },
+);
 
 // Design-system bar chart (PRD §6.8: weekly volume and distance). One series in the accent colour, no animation.
 
@@ -33,39 +32,9 @@ export function BarChart(props: SeriesChartProps) {
         />
       }
     >
-      <ResponsiveContainer
-        width="100%"
-        height={CHART_HEIGHT}
-        initialDimension={{ width: 320, height: CHART_HEIGHT }}
-      >
-        <RechartsBarChart
-          // The drawing is hidden; the table is its accessible version (PRD §12), so the SVG takes no focus.
-          accessibilityLayer={false}
-          data={[...points]}
-          margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
-        >
-          <CartesianGrid stroke="var(--border)" vertical={false} />
-          <XAxis dataKey="label" tick={AXIS_TICK} stroke="var(--border)" tickLine={false} />
-          <YAxis
-            tick={AXIS_TICK}
-            tickFormatter={formatValue}
-            stroke="var(--border)"
-            tickLine={false}
-            width={56}
-          />
-          <Tooltip
-            {...TOOLTIP_PROPS}
-            cursor={{ fill: 'var(--surface)' }}
-            formatter={tooltipFormatter(formatValue, valueLabel)}
-          />
-          <Bar
-            dataKey="value"
-            fill="var(--accent)"
-            radius={[6, 6, 0, 0]}
-            isAnimationActive={false}
-          />
-        </RechartsBarChart>
-      </ResponsiveContainer>
+      <WhenInView>
+        <BarChartDrawing points={points} formatValue={formatValue} valueLabel={valueLabel} />
+      </WhenInView>
     </ChartFigure>
   );
 }

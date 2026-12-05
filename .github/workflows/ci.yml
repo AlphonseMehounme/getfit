@@ -60,7 +60,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Start local Supabase (applies every migration)
-        run: pnpm exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,supavisor
+        # Retries when the runner fails to pull an image or bind a port (scripts/ci/start-supabase.sh).
+        run: scripts/ci/start-supabase.sh
 
       - name: Generated types are up to date
         run: |
@@ -98,7 +99,8 @@ jobs:
 
       # E2E uses real auth and RLS (D8); Mailpit, part of the stack, receives the confirmation emails.
       - name: Start local Supabase
-        run: pnpm exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,supavisor
+        # Retries when the runner fails to pull an image or bind a port (scripts/ci/start-supabase.sh).
+        run: scripts/ci/start-supabase.sh
 
       - name: Expose the local Supabase URL and publishable key to the build
         run: |
@@ -147,7 +149,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Start local Supabase
-        run: pnpm exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,supavisor
+        # Retries when the runner fails to pull an image or bind a port (scripts/ci/start-supabase.sh).
+        run: scripts/ci/start-supabase.sh
 
       - name: Expose the local Supabase URL and publishable key to the build
         run: |

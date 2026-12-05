@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@/test/chart-shim';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { expectNoAxeViolations, renderWithIntl } from '@/test/render';
 import { BarChart } from './bar-chart';
@@ -31,9 +31,13 @@ describe('BarChart', () => {
         .getAllByRole('row')
         .map((r) => r.textContent),
     ).toEqual(['WeekDistance (km)', '23 Nov16 km', '30 Nov0 km']);
-    expect(
-      container.querySelector('[aria-hidden="true"] .recharts-responsive-container'),
-    ).not.toBeNull();
+    // D96: the drawing (Recharts) loads on demand, in a placeholder of its height until then.
+    await waitFor(() =>
+      expect(
+        container.querySelector('[aria-hidden="true"] .recharts-responsive-container'),
+      ).not.toBeNull(),
+    );
+    expect(container.querySelector('[data-chart-placeholder]')).toBeNull();
     await expectNoAxeViolations(container);
   });
 
