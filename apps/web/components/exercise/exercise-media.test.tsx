@@ -60,6 +60,21 @@ describe('ExerciseMedia', () => {
     }
   });
 
+  it('P4-17: an eager image is fetched at once and first; others load lazily', () => {
+    const media = resolveExerciseMedia('pull-up', 'upper', 'en');
+    const { container, unmount } = renderWithIntl(
+      <ExerciseMedia media={media} exerciseName="Pull-up" eager />,
+    );
+    const eager = container.querySelector('img')!;
+    expect(eager.getAttribute('loading')).toBe('eager');
+    expect(eager.getAttribute('fetchpriority')).toBe('high');
+    unmount();
+    const { container: lazy } = renderWithIntl(
+      <ExerciseMedia media={media} exerciseName="Pull-up" />,
+    );
+    expect(lazy.querySelector('img')!.getAttribute('loading')).toBe('lazy');
+  });
+
   it('D18 / D27: chin-up shows its category fallback, never the pull-up image', async () => {
     const media = resolveExerciseMedia('chin-up', 'upper', 'en');
     const { container } = renderWithIntl(<ExerciseMedia media={media} exerciseName="Chin-up" />);

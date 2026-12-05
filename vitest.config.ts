@@ -9,7 +9,8 @@ export default defineConfig({
       {
         test: {
           name: 'content',
-          include: ['content/**/*.test.ts', 'supabase/seed/**/*.test.ts'],
+          // P4-17: the performance budget's pure logic.
+          include: ['content/**/*.test.ts', 'supabase/seed/**/*.test.ts', 'perf/**/*.test.ts'],
         },
       },
     ],
@@ -33,6 +34,8 @@ export default defineConfig({
         'packages/domain/src/review/**/*.ts',
         'packages/domain/src/sync/**/*.ts',
         'content/schema/**/*.ts',
+        // P4-17: the performance budget (D96).
+        'perf/budget.ts',
         'supabase/seed/**/*.ts',
         'apps/web/lib/design/**/*.ts',
         'apps/web/lib/observability/**/*.ts',
