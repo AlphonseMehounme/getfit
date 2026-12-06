@@ -155,8 +155,11 @@ describe('DeviceWorkoutScreen (P4-05, D89, BR-6)', () => {
   it('BR-6: a reload online shows the device’s sets, even when their send is answered before the screen reads them', async () => {
     await leaveOnDevice();
     const db = openOfflineDb(`device-${user}`);
+    // One send for both renders, as in the app: a new one would make the provider open its store again, reading the
+    // copy after the send has cleared it.
+    const send = fakeSend();
     const tree = (child: ReactNode) => (
-      <SyncProvider userId={`device-${user}`} send={fakeSend()}>
+      <SyncProvider userId={`device-${user}`} send={send}>
         {child}
       </SyncProvider>
     );

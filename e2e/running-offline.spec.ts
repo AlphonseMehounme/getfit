@@ -2,7 +2,13 @@ import { type Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import en from '../apps/web/messages/en.json' with { type: 'json' };
 import { expectNoAxeViolations } from './support/auth-flow';
-import { devicePageReady, interactive, storedCount, workerReady } from './support/offline';
+import {
+  backOnline,
+  devicePageReady,
+  interactive,
+  storedCount,
+  workerReady,
+} from './support/offline';
 import { setNow, startOnMonday } from './support/workout-flow';
 
 // P4-06a · D87 / D89 / BR-6: the run form, edit and delete through the device's outbox. The form is opened online,
@@ -45,7 +51,7 @@ async function logRunOffline(page: Page) {
   await expect(page.getByText('8.2 km/h')).toBeVisible();
   await expect(indicator(page, en.Sync.saved)).toBeVisible();
 
-  await page.context().setOffline(false);
+  await backOnline(page);
   await expect(indicator(page, en.Sync.synced)).toBeVisible();
 
   // Synced once, linked: Sunday is done, and Today lists exactly one activity, this run.
@@ -77,7 +83,7 @@ test('D89 / D91: a run edited offline syncs as an edit of the same run, not a ne
   await saveRun(page);
   await expect(page.getByText(en.Run.offline.savedOnDevice)).toBeVisible();
 
-  await context.setOffline(false);
+  await backOnline(page);
   await expect(indicator(page, en.Sync.synced)).toBeVisible();
   await page.goto(`/train/run/${runId}`);
   await expect(page.getByText('11 km', { exact: true })).toBeVisible();
@@ -101,7 +107,7 @@ test('D89: a run deleted offline is deleted once back online, and Sunday is open
     .click();
   await expect(page.getByText(en.Run.offline.deletedOnDevice)).toBeVisible();
 
-  await context.setOffline(false);
+  await backOnline(page);
   await expect(indicator(page, en.Sync.synced)).toBeVisible();
   await page.goto('/today');
   await expect(page.getByRole('link', { name: en.Today.action.logRun })).toBeVisible();
@@ -156,7 +162,7 @@ test('P4-06b: offline from the start, Log run opens the device page, and the run
   await expect(page.getByText('7:20 /km')).toBeVisible();
   await expect(indicator(page, en.Sync.saved)).toBeVisible();
 
-  await context.setOffline(false);
+  await backOnline(page);
   await expect(indicator(page, en.Sync.synced)).toBeVisible();
   await page.goto('/today');
   await expect(page.getByText('Status: Done')).toBeVisible();

@@ -2,7 +2,13 @@ import { type Page } from '@playwright/test';
 import { expect, test, testIpHeaders } from './support/test';
 import en from '../apps/web/messages/en.json' with { type: 'json' };
 import { expectNoAxeViolations, logIn } from './support/auth-flow';
-import { devicePageReady, interactive, storedCount, workerReady } from './support/offline';
+import {
+  backOnline,
+  devicePageReady,
+  interactive,
+  storedCount,
+  workerReady,
+} from './support/offline';
 import {
   deviceSetSlots,
   logEverySet,
@@ -55,7 +61,6 @@ async function startAndLogTwoSets(page: Page) {
 
 test('D90: start Strength A offline from Today, log two sets, and it syncs once back online', async ({
   page,
-  context,
 }) => {
   await offlineOnToday(page);
   const sessionId = await startAndLogTwoSets(page);
@@ -66,7 +71,7 @@ test('D90: start Strength A offline from Today, log two sets, and it syncs once 
   await expect(page.getByRole('spinbutton', { name: 'Reps for Set 3' })).toHaveValue('6');
 
   // D89: back online, the outbox sends the start and both sets; the server's page then takes over.
-  await context.setOffline(false);
+  await backOnline(page);
   await expect(page).toHaveURL(`/train/${sessionId}`);
   await expect(page.getByRole('main').getByText('2 of 12 sets done')).toBeVisible();
   await page.reload();
@@ -80,9 +85,11 @@ test('D90: start Strength A offline from Today, log two sets, and it syncs once 
 
 test('D90 / D104: Monday completed on another device first; the offline workout is kept, unlinked', async ({
   page,
-  context,
   browser,
 }) => {
+  // Two browsers: sign-up, an offline workout, a second sign-in and a full workout on the other device. About 11 s
+  // alone, it ran past the default 30 s on a busy CI runner; slow() gives it three times that. No check changes.
+  test.slow();
   const { email, password } = await offlineOnToday(page);
   await startAndLogTwoSets(page);
 
@@ -101,7 +108,7 @@ test('D90 / D104: Monday completed on another device first; the offline workout 
   await other.close();
 
   // Back online, the server keeps this workout without counting it for Monday, and says so (nothing is lost).
-  await context.setOffline(false);
+  await backOnline(page);
   await expect(page.getByText(en.Workout.sync.keptUnlinked)).toBeVisible();
   await expect(page).toHaveURL(/\/train\/device\?session=/);
   await expect(page.getByRole('status').getByText(en.Sync.synced, { exact: true })).toBeVisible();

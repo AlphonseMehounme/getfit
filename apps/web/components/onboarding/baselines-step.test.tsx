@@ -27,7 +27,15 @@ function renderStep(saved = NONE, units: 'metric' | 'imperial' = 'metric', conse
   return { ...view, actions };
 }
 
-const finish = () => userEvent.click(screen.getByRole('button', { name: 'Finish' }));
+/**
+ * Clicks Finish once it is back: after an action (Skip) the step is busy until its transition ends, and the button is
+ * disabled and relabelled meanwhile, as a user sees it. Waiting for it is what a user does too.
+ */
+async function finish() {
+  const button = await screen.findByRole('button', { name: 'Finish' });
+  await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+  await userEvent.click(button);
+}
 const type = (label: string, value: string) => userEvent.type(screen.getByLabelText(label), value);
 
 describe('BaselinesStep (PRD §6.2 step 6, BR-26)', () => {

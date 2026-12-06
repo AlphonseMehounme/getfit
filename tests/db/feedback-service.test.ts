@@ -1,7 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import { sendFeedback } from '../../apps/web/server/services/feedback';
-import { anonClient, connectDb, createTestUser, type TestUser } from './helpers';
+import {
+  anonClient,
+  connectDb,
+  createTestUser,
+  startOfAFreshWindow,
+  type TestUser,
+} from './helpers';
 
 // P4-13 · D82 / D108 against local Supabase: feedback is saved with the device's ID and the server's version,
 // validated, rate-limited per user, and owner-only (PRD §12 isolation): a user inserts and reads their own, never
@@ -85,19 +91,24 @@ describe('sendFeedback (P4-13, D82)', () => {
     expect(await rowsOf(user.id)).toHaveLength(1);
   });
 
-  it('D108: ten messages an hour per user, then a generic refusal', async () => {
-    const user = await newUser();
-    for (let i = 0; i < 10; i++) {
-      expect(await sendFeedback(user.client, message())).toEqual({ ok: true });
-    }
-    expect(await sendFeedback(user.client, message())).toEqual({
-      ok: false,
-      error: 'rate_limited',
-    });
-    // Another user has their own count.
-    const other = await newUser();
-    expect(await sendFeedback(other.client, message())).toEqual({ ok: true });
-  });
+  it(
+    'D108: ten messages an hour per user, then a generic refusal',
+    { timeout: 30_000 },
+    async () => {
+      await startOfAFreshWindow(3600);
+      const user = await newUser();
+      for (let i = 0; i < 10; i++) {
+        expect(await sendFeedback(user.client, message())).toEqual({ ok: true });
+      }
+      expect(await sendFeedback(user.client, message())).toEqual({
+        ok: false,
+        error: 'rate_limited',
+      });
+      // Another user has their own count.
+      const other = await newUser();
+      expect(await sendFeedback(other.client, message())).toEqual({ ok: true });
+    },
+  );
 
   it('nobody signed in sends nothing', async () => {
     expect(await sendFeedback(anonClient(), message())).toEqual({

@@ -1,7 +1,13 @@
 import { type Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import en from '../apps/web/messages/en.json' with { type: 'json' };
-import { devicePageReady, interactive, storedCount, workerReady } from './support/offline';
+import {
+  backOnline,
+  devicePageReady,
+  interactive,
+  storedCount,
+  workerReady,
+} from './support/offline';
 import { logEverySet, startOnMonday, strengthA } from './support/workout-flow';
 
 // P4-07 · the Phase 4 exit (PRD §14, §6.5 AC): "a workout can be fully logged in airplane mode and syncs once without
@@ -32,7 +38,6 @@ async function readyThenOffline(page: Page) {
 
 test('Phase 4 exit: a workout and a run logged in airplane mode sync once, without duplicates', async ({
   page,
-  context,
 }) => {
   test.setTimeout(180_000);
   expect(SETS).toBe(12);
@@ -68,7 +73,7 @@ test('Phase 4 exit: a workout and a run logged in airplane mode sync once, witho
   await expect(indicator(page, en.Sync.saved)).toBeVisible();
 
   // Back online: the outbox sends everything, in order, once.
-  await context.setOffline(false);
+  await backOnline(page);
   await expect(indicator(page, en.Sync.synced)).toBeVisible();
 
   // The server holds one workout, done, with its 12 sets, and one run; Monday is done.

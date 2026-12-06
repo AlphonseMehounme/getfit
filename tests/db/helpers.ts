@@ -93,3 +93,15 @@ export async function giveHealthConsent(user: { id: string }) {
     await db.end();
   }
 }
+
+/**
+ * D86's rate limits count in fixed windows of the database's real clock (whole minutes, 10 minutes, hours), which no
+ * test clock moves. A test that sends a burst up to a limit and expects the next request refused fails if the burst
+ * crosses into a new window, which starts a new count. Called before such a burst: when fewer than 10 s of the current
+ * window are left, it waits for the next one (the database shares this machine's clock; a burst takes a few seconds).
+ */
+export async function startOfAFreshWindow(windowS: number): Promise<void> {
+  const windowMs = windowS * 1000;
+  const left = windowMs - (Date.now() % windowMs);
+  if (left < 10_000) await new Promise((resolve) => setTimeout(resolve, left + 250));
+}
