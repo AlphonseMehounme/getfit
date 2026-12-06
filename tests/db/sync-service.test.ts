@@ -13,7 +13,7 @@ import { getToday } from '../../apps/web/server/services/schedule';
 import { applySyncBatch } from '../../apps/web/server/services/sync';
 import { handleSyncRequest } from '../../apps/web/server/services/sync-request';
 import { getWorkout } from '../../apps/web/server/services/workout';
-import { anonClient, createTestUser, type TestUser } from './helpers';
+import { anonClient, createTestUser, startOfAFreshWindow, type TestUser } from './helpers';
 
 // D97: alerts are checked, not sent.
 vi.mock('../../apps/web/lib/observability/alerts', () => ({ reportAlert: vi.fn() }));
@@ -95,8 +95,10 @@ describe('the request', () => {
     }
   });
 
-  it('D86: the 121st request in a minute is refused', async () => {
+  it('D86: the 121st request in a minute is refused', { timeout: 30_000 }, async () => {
     const { user } = await enrolledUser();
+    // 121 requests take about 2 s: start them early in a minute, so they all count in one window.
+    await startOfAFreshWindow(60);
     for (let i = 0; i < 120; i += 1) {
       expect((await handleSyncRequest(user.client, null, SERVER)).status).toBe(400);
     }

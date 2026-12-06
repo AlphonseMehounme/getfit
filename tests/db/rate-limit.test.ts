@@ -2,7 +2,13 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkRateLimit, RATE_LIMITS } from '../../apps/web/server/rate-limit';
 import { signIn } from '../../apps/web/server/services/auth';
-import { anonClient, connectDb, createTestUser, type TestUser } from './helpers';
+import {
+  anonClient,
+  connectDb,
+  createTestUser,
+  startOfAFreshWindow,
+  type TestUser,
+} from './helpers';
 
 // P4-08 · D86: the `rate_limits` table and `hit_rate_limit`, against local Supabase.
 const keys: string[] = [];
@@ -42,7 +48,8 @@ afterAll(async () => {
 });
 
 describe('hit_rate_limit', () => {
-  it('allows `max` hits in a window and refuses the next', async () => {
+  it('allows `max` hits in a window and refuses the next', { timeout: 30_000 }, async () => {
+    await startOfAFreshWindow(600);
     const key = newKey();
     const answers = [];
     for (let i = 0; i < 4; i += 1) answers.push(await hit(key, 3));
@@ -54,7 +61,8 @@ describe('hit_rate_limit', () => {
     expect(row?.hits).toBe(4);
   });
 
-  it('starts a new count in a new window', async () => {
+  it('starts a new count in a new window', { timeout: 30_000 }, async () => {
+    await startOfAFreshWindow(600);
     const key = newKey();
     expect(await hit(key, 1)).toBe(true);
     expect(await hit(key, 1)).toBe(false);
@@ -144,35 +152,45 @@ describe('checkRateLimit and the auth service', () => {
     expect(rows.some(({ key }) => key.includes(ip) || key.includes(email))).toBe(false);
   });
 
-  it('D86: the 11th sign-in for one email is refused, while another email and IP still pass', async () => {
-    const email = `rl-${randomUUID()}@example.test`;
-    const login = { email, password: 'wrong-password-123' };
-    const answers = [];
-    // Ten attempts from ten IPs: the email's own count reaches the limit.
-    for (let i = 0; i < 10; i += 1)
-      answers.push(await signIn(anonClient(), login, `db-test-${randomUUID()}`));
-    expect(answers.every((a) => !a.ok && a.error === 'invalidCredentials')).toBe(true);
+  it(
+    'D86: the 11th sign-in for one email is refused, while another email and IP still pass',
+    { timeout: 30_000 },
+    async () => {
+      await startOfAFreshWindow(600);
+      const email = `rl-${randomUUID()}@example.test`;
+      const login = { email, password: 'wrong-password-123' };
+      const answers = [];
+      // Ten attempts from ten IPs: the email's own count reaches the limit.
+      for (let i = 0; i < 10; i += 1)
+        answers.push(await signIn(anonClient(), login, `db-test-${randomUUID()}`));
+      expect(answers.every((a) => !a.ok && a.error === 'invalidCredentials')).toBe(true);
 
-    const blocked = await signIn(anonClient(), login, `db-test-${randomUUID()}`);
-    expect(blocked).toEqual({ ok: false, error: 'rateLimited' });
+      const blocked = await signIn(anonClient(), login, `db-test-${randomUUID()}`);
+      expect(blocked).toEqual({ ok: false, error: 'rateLimited' });
 
-    const other = await signIn(
-      anonClient(),
-      { email: `rl-${randomUUID()}@example.test`, password: 'wrong-password-123' },
-      `db-test-${randomUUID()}`,
-    );
-    expect(other).toEqual({ ok: false, error: 'invalidCredentials' });
-  });
-
-  it('D86: one IP is refused after 10 attempts, whatever the email', async () => {
-    const ip = `db-test-${randomUUID()}`;
-    const attempt = () =>
-      signIn(
+      const other = await signIn(
         anonClient(),
         { email: `rl-${randomUUID()}@example.test`, password: 'wrong-password-123' },
-        ip,
+        `db-test-${randomUUID()}`,
       );
-    for (let i = 0; i < 10; i += 1) expect((await attempt()).ok).toBe(false);
-    expect(await attempt()).toEqual({ ok: false, error: 'rateLimited' });
-  });
+      expect(other).toEqual({ ok: false, error: 'invalidCredentials' });
+    },
+  );
+
+  it(
+    'D86: one IP is refused after 10 attempts, whatever the email',
+    { timeout: 30_000 },
+    async () => {
+      await startOfAFreshWindow(600);
+      const ip = `db-test-${randomUUID()}`;
+      const attempt = () =>
+        signIn(
+          anonClient(),
+          { email: `rl-${randomUUID()}@example.test`, password: 'wrong-password-123' },
+          ip,
+        );
+      for (let i = 0; i < 10; i += 1) expect((await attempt()).ok).toBe(false);
+      expect(await attempt()).toEqual({ ok: false, error: 'rateLimited' });
+    },
+  );
 });

@@ -53,3 +53,25 @@ export const interactive = (locator: Locator) =>
   expect
     .poll(() => locator.evaluate((el) => Object.keys(el).some((k) => k.startsWith('__reactProps'))))
     .toBe(true);
+
+/**
+ * Goes back online, as a real browser does. Playwright turns the network back on for the page and for its service
+ * worker one after the other, so the page's `online` event can fire while the worker is still offline: the send it
+ * starts fails (`net::ERR_INTERNET_DISCONNECTED`), and the outbox waits for its next trigger, up to 60 s (D89). A real
+ * browser's network comes back for both at once. So this waits until a request through the worker gets an answer (a
+ * GET to /api/sync is answered 405, and changes nothing), then fires `online` again, as the browser would have.
+ */
+export async function backOnline(page: Page) {
+  await page.context().setOffline(false);
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        fetch('/api/sync', { cache: 'no-store' }).then(
+          () => true,
+          () => false,
+        ),
+      ),
+    )
+    .toBe(true);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+}

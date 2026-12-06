@@ -10,7 +10,13 @@ import { deleteRun, logRun } from '../../apps/web/server/services/running';
 import { getToday } from '../../apps/web/server/services/schedule';
 import { getWorkout, logSet, startSession } from '../../apps/web/server/services/workout';
 import { CONTENT_TABLES } from './content-fixtures';
-import { anonClient, connectDb, createTestUser, type TestUser } from './helpers';
+import {
+  anonClient,
+  connectDb,
+  createTestUser,
+  startOfAFreshWindow,
+  type TestUser,
+} from './helpers';
 
 // P4-09 · the data export against local Supabase (D92, PRD §6.1): every user table, only the user's own rows (RLS),
 // soft-deleted rows left out, read in pages, rate-limited (D86). Week 1 starts on Monday 23 Nov 2026 (Paris).
@@ -135,20 +141,27 @@ describe('the data export (P4-09, D92)', () => {
     expect(tables.workout_sets).toEqual([]);
   });
 
-  it('reads every row past a page, and stops at three exports an hour (D86)', async () => {
-    const user = await enrolled();
-    const runs = ['2026-11-20', '2026-11-21', '2026-11-22'].map(run);
-    for (const r of runs) await logRun(user.client, r, MONDAY, noTrack);
+  it(
+    'reads every row past a page, and stops at three exports an hour (D86)',
+    { timeout: 30_000 },
+    async () => {
+      await startOfAFreshWindow(3600);
+      const user = await enrolled();
+      const runs = ['2026-11-20', '2026-11-21', '2026-11-22'].map(run);
+      for (const r of runs) await logRun(user.client, r, MONDAY, noTrack);
 
-    const { tables } = await exported(user, TUESDAY_EARLY, 2);
-    expect(tables.running_sessions!.map((r) => r.id).sort()).toEqual(runs.map((r) => r.id).sort());
-    await exported(user);
-    await exported(user);
-    expect(await handleExportRequest(user.client, TUESDAY_EARLY)).toEqual({
-      status: 429,
-      body: { error: 'rate_limited' },
-    });
-  });
+      const { tables } = await exported(user, TUESDAY_EARLY, 2);
+      expect(tables.running_sessions!.map((r) => r.id).sort()).toEqual(
+        runs.map((r) => r.id).sort(),
+      );
+      await exported(user);
+      await exported(user);
+      expect(await handleExportRequest(user.client, TUESDAY_EARLY)).toEqual({
+        status: 429,
+        body: { error: 'rate_limited' },
+      });
+    },
+  );
 
   it('nobody signed in gets nothing', async () => {
     expect(await handleExportRequest(anonClient(), MONDAY)).toEqual({
