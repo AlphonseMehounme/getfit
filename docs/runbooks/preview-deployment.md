@@ -1,7 +1,9 @@
-# Runbook: preview deployment (Phase 1 milestone)
+# Runbook: preview deployments
 
-How to put GetFit on a Vercel preview, backed by the hosted Supabase project in the EU, and run the Phase 1
-milestone on a real phone (PRD §14, D20). Written for AL or anyone with owner access to both projects.
+How to put GetFit on a Vercel preview, backed by the hosted Supabase project in the EU, and check it on a real phone
+(PRD §14, D20). Vercel builds a preview for every pull request. Production reuses the same Supabase project (D83);
+deploying it is in [production-deployment.md](production-deployment.md). Written for AL or anyone with owner access
+to both projects.
 
 The first section is done once. The last section is repeated for every preview you test.
 
@@ -102,6 +104,8 @@ Leave "Automatically expose System Environment Variables" on: the app reads `VER
 `VERCEL_BRANCH_URL`.
 
 ## 3. The milestone on a real phone (each preview)
+
+First written for the Phase 1 milestone; the same steps check any preview on a phone.
 
 This is the Phase 1 exit (PRD §14).
 
