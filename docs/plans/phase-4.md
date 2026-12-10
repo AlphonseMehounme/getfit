@@ -240,7 +240,7 @@ Each task lists: **Files · Rules · Tests · Exit.**
 
 #### P4-19 · docs: the delivery package
 - **Files:** `README.md`; `docs/architecture.md`; the local setup; the deployment guide; the list of implemented
-  features and known limitations (PRD §15).
+  features and known limitations (PRD §15). Plan: `docs/plans/p4-19-delivery-package.md`.
 - **Exit:** AL approves.
 
 #### P4-20 · chore(beta): beta launch
