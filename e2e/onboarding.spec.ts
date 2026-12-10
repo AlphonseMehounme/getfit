@@ -9,9 +9,14 @@ import {
   newEmail,
   newPassword,
 } from './support/auth-flow';
+import { setNow } from './support/workout-flow';
 
 // P2-07 · the six onboarding steps and the programme recommendation (PRD §6.2, BR-21, BR-26, D36, D54, D55).
 test.use({ locale: 'en-US', timezoneId: 'Europe/Paris' });
+
+// A fixed Wednesday, so both Start choices are offered (BR-2). On a Monday they are one, "Start today", and these
+// tests failed whenever CI ran on a Monday (AGENTS §10: no test depends on the real date).
+test.beforeEach(({ page }) => setNow(page, '2026-11-25T10:00:00+01:00'));
 
 const noSidewaysScroll = (page: Page) =>
   expect
