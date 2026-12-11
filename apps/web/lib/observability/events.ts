@@ -37,6 +37,14 @@ export const EVENT_SCHEMAS = {
     // D38: undoing a move or a skip.
     action: z.enum(['moved', 'skipped', 'undone']),
   }),
+  // Community phase 1 (D111–D122): IDs, booleans and fixed reasons only; never a name or a message.
+  community_joined: props({ listed: z.boolean() }),
+  hi_sent: props({ conversation_id: id }),
+  chat_accepted: props({ conversation_id: id }),
+  community_report_filed: props({
+    report_id: id,
+    reason: z.enum(['spam', 'harassment', 'inappropriate', 'minor_safety', 'scam', 'other']),
+  }),
   sync_conflict: props({
     record_type: z.enum(['workout_session', 'workout_set', 'running_session']),
     record_id: id,

@@ -3,6 +3,70 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      badges: {
+        Row: {
+          expires_at: string | null;
+          granted_at: string;
+          kind: Database['public']['Enums']['badge_kind'];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          expires_at?: string | null;
+          granted_at?: string;
+          kind: Database['public']['Enums']['badge_kind'];
+          user_id: string;
+        };
+        Update: {
+          expires_at?: string | null;
+          granted_at?: string;
+          kind?: Database['public']['Enums']['badge_kind'];
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'badges_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      blocks: {
+        Row: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at?: string;
+        };
+        Update: {
+          blocked_id?: string;
+          blocker_id?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'blocks_blocked_id_fkey';
+            columns: ['blocked_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'blocks_blocker_id_fkey';
+            columns: ['blocker_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       body_measurements: {
         Row: {
           body_fat_pct: number | null;
@@ -45,6 +109,165 @@ export type Database = {
           {
             foreignKeyName: 'body_measurements_user_id_fkey';
             columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      community_ages: {
+        Row: {
+          birth_year: number;
+          created_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          birth_year: number;
+          created_at?: string;
+          user_id: string;
+        };
+        Update: {
+          birth_year?: number;
+          created_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'community_ages_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      community_members: {
+        Row: {
+          accepts_new_conversations: boolean;
+          bio: string | null;
+          city: string | null;
+          display_name: string;
+          joined_at: string;
+          listed: boolean;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepts_new_conversations?: boolean;
+          bio?: string | null;
+          city?: string | null;
+          display_name: string;
+          joined_at?: string;
+          listed: boolean;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          accepts_new_conversations?: boolean;
+          bio?: string | null;
+          city?: string | null;
+          display_name?: string;
+          joined_at?: string;
+          listed?: boolean;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'community_members_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      conversation_members: {
+        Row: {
+          conversation_id: string;
+          hidden_at: string | null;
+          last_read_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          conversation_id: string;
+          hidden_at?: string | null;
+          last_read_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          conversation_id?: string;
+          hidden_at?: string | null;
+          last_read_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'conversation_members_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'conversation_members_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      conversations: {
+        Row: {
+          created_at: string;
+          id: string;
+          initiator_id: string | null;
+          last_message_at: string | null;
+          last_message_sender_id: string | null;
+          recipient_id: string | null;
+          replied_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id: string;
+          initiator_id?: string | null;
+          last_message_at?: string | null;
+          last_message_sender_id?: string | null;
+          recipient_id?: string | null;
+          replied_at?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          initiator_id?: string | null;
+          last_message_at?: string | null;
+          last_message_sender_id?: string | null;
+          recipient_id?: string | null;
+          replied_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'conversations_initiator_id_fkey';
+            columns: ['initiator_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'conversations_last_message_sender_id_fkey';
+            columns: ['last_message_sender_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'conversations_recipient_id_fkey';
+            columns: ['recipient_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -248,6 +471,46 @@ export type Database = {
           {
             foreignKeyName: 'fitness_tests_user_id_fkey';
             columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      messages: {
+        Row: {
+          body: string;
+          conversation_id: string;
+          id: string;
+          sender_id: string;
+          sent_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          conversation_id: string;
+          id: string;
+          sender_id: string;
+          sent_at?: string;
+        };
+        Update: {
+          body?: string;
+          conversation_id?: string;
+          id?: string;
+          sender_id?: string;
+          sent_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'messages_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'messages_sender_id_fkey';
+            columns: ['sender_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -546,6 +809,65 @@ export type Database = {
           window_start?: string;
         };
         Relationships: [];
+      };
+      reports: {
+        Row: {
+          created_at: string;
+          id: string;
+          message_excerpt: string | null;
+          message_id: string | null;
+          note: string | null;
+          reason: Database['public']['Enums']['report_reason'];
+          reported_user_id: string | null;
+          reporter_id: string;
+          status: Database['public']['Enums']['report_status'];
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id: string;
+          message_excerpt?: string | null;
+          message_id?: string | null;
+          note?: string | null;
+          reason: Database['public']['Enums']['report_reason'];
+          reported_user_id?: string | null;
+          reporter_id: string;
+          status?: Database['public']['Enums']['report_status'];
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          message_excerpt?: string | null;
+          message_id?: string | null;
+          note?: string | null;
+          reason?: Database['public']['Enums']['report_reason'];
+          reported_user_id?: string | null;
+          reporter_id?: string;
+          status?: Database['public']['Enums']['report_status'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reports_message_id_fkey';
+            columns: ['message_id'];
+            isOneToOne: false;
+            referencedRelation: 'messages';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reports_reported_user_id_fkey';
+            columns: ['reported_user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reports_reporter_id_fkey';
+            columns: ['reporter_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       running_sessions: {
         Row: {
@@ -1314,19 +1636,61 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      conversation_safeguarded: { Args: { p_conversation_id: string }; Returns: boolean };
       hit_rate_limit: {
         Args: { p_key: string; p_max: number; p_window_s: number };
         Returns: boolean;
       };
       is_known_time_zone: { Args: { tz: string }; Returns: boolean };
+      join_community: {
+        Args: {
+          p_accepts_new_conversations: boolean;
+          p_bio: string;
+          p_birth_year: number;
+          p_city: string;
+          p_display_name: string;
+          p_listed: boolean;
+        };
+        Returns: undefined;
+      };
+      latest_messages: {
+        Args: { p_conversation_ids: string[] };
+        Returns: {
+          body: string;
+          conversation_id: string;
+          id: string;
+          sender_id: string;
+          sent_at: string;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'messages';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       owns_user_programme: { Args: { target: string }; Returns: boolean };
       owns_workout_session: { Args: { target: string }; Returns: boolean };
       purge_expired: { Args: { p_now?: string }; Returns: Json };
+      send_message: {
+        Args: { p_body: string; p_conversation_id: string; p_message_id: string };
+        Returns: undefined;
+      };
+      start_conversation: {
+        Args: {
+          p_body: string;
+          p_conversation_id: string;
+          p_message_id: string;
+          p_recipient_id: string;
+        };
+        Returns: undefined;
+      };
       withdraw_health_consent: { Args: { p_now: string }; Returns: undefined };
     };
     Enums: {
       app_locale: 'fr' | 'en';
       availability_kind: 'training' | 'running' | 'rest';
+      badge_kind: 'coach' | 'gym_owner' | 'seller';
       body_focus: 'upper' | 'lower' | 'full' | 'none';
       difficulty_level: 'beginner' | 'intermediate' | 'advanced';
       enrolment_status: 'active' | 'completed' | 'abandoned';
@@ -1346,6 +1710,8 @@ export type Database = {
         | 'general_fitness'
         | 'maintain';
       override_action: 'moved' | 'skipped';
+      report_reason: 'spam' | 'harassment' | 'inappropriate' | 'minor_safety' | 'scam' | 'other';
+      report_status: 'open' | 'closed';
       run_source: 'manual' | 'gps' | 'import';
       session_type: 'strength' | 'run' | 'recovery' | 'rest';
       set_side: 'left' | 'right' | 'both';
@@ -1465,6 +1831,7 @@ export const Constants = {
     Enums: {
       app_locale: ['fr', 'en'],
       availability_kind: ['training', 'running', 'rest'],
+      badge_kind: ['coach', 'gym_owner', 'seller'],
       body_focus: ['upper', 'lower', 'full', 'none'],
       difficulty_level: ['beginner', 'intermediate', 'advanced'],
       enrolment_status: ['active', 'completed', 'abandoned'],
@@ -1492,6 +1859,8 @@ export const Constants = {
         'maintain',
       ],
       override_action: ['moved', 'skipped'],
+      report_reason: ['spam', 'harassment', 'inappropriate', 'minor_safety', 'scam', 'other'],
+      report_status: ['open', 'closed'],
       run_source: ['manual', 'gps', 'import'],
       session_type: ['strength', 'run', 'recovery', 'rest'],
       set_side: ['left', 'right', 'both'],

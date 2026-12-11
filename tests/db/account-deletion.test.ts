@@ -19,6 +19,14 @@ import {
   logSet,
   startSession,
 } from '../../apps/web/server/services/workout';
+import {
+  joinCommunity,
+  reportMember,
+  sayHi,
+  sendMessage,
+  setMemberBlocked,
+} from '../../apps/web/server/services/community';
+import { ageAccount, giveBadge, newMember, realClock } from './community-support';
 import { anonClient, connectDb, createTestUser, type TestUser, giveHealthConsent } from './helpers';
 
 // P4-10 · account deletion against local Supabase (PRD §6.1 AC, D88, D93): a user with rows in every user table is
@@ -174,11 +182,64 @@ async function userWithEverything(keep: boolean) {
       rating: 5,
     }),
   ).toEqual({ ok: true });
+  // Community phase 1 (D122): a profile, a badge, a conversation with a reply, a block and a report. The partner is
+  // the user's own, so deleting the user never touches the other test user's rows.
+  await ageAccount(user);
+  expect(
+    await joinCommunity(
+      user.client,
+      {
+        displayName: 'Alex',
+        city: null,
+        bio: null,
+        birthYear: 1990,
+        listed: true,
+        acceptsNewConversations: true,
+      },
+      realClock,
+      noTrack,
+    ),
+  ).toEqual({ ok: true });
+  await giveBadge(user, 'coach');
+  const partner = await newMember(partners);
+  const hi = {
+    conversationId: randomUUID(),
+    messageId: randomUUID(),
+    recipientId: partner.id,
+    body: 'Hi',
+  };
+  expect(await sayHi(user.client, hi, noTrack)).toMatchObject({ ok: true });
+  expect(
+    await sendMessage(
+      partner.client,
+      { conversationId: hi.conversationId, messageId: randomUUID(), body: 'Hey' },
+      noTrack,
+    ),
+  ).toEqual({ ok: true });
+  expect(
+    await reportMember(
+      user.client,
+      { id: randomUUID(), memberId: partner.id, messageId: null, reason: 'spam', note: null },
+      noTrack,
+    ),
+  ).toEqual({ ok: true });
+  expect(await setMemberBlocked(user.client, { memberId: partner.id, blocked: true })).toEqual({
+    ok: true,
+  });
   return user;
 }
 
+/** Community partners, removed after the users (one at a time: they share conversations). */
+const partners: TestUser[] = [];
+afterAll(async () => {
+  for (const partner of partners) await partner.remove();
+});
+
 /** How each table's rows belong to a user: by their ID, their enrolments or their workouts. */
-const OWNED_BY: Record<ExportTable, 'user' | 'enrolments' | 'sessions'> = {
+const OWNED_BY: Record<
+  ExportTable,
+  'user' | 'enrolments' | 'sessions' | 'conversations' | 'sender' | 'blocker' | 'reporter'
+> = {
   profiles: 'user',
   user_goals: 'user',
   user_equipment: 'user',
@@ -195,12 +256,25 @@ const OWNED_BY: Record<ExportTable, 'user' | 'enrolments' | 'sessions'> = {
   sync_conflicts: 'user',
   sync_writes: 'user',
   feedback: 'user',
+  community_members: 'user',
+  community_ages: 'user',
+  badges: 'user',
+  conversations: 'conversations',
+  conversation_members: 'user',
+  messages: 'sender',
+  blocks: 'blocker',
+  reports: 'reporter',
 };
 
 const WHERE = {
   user: (table: ExportTable) => (table === 'profiles' ? 'id = $1' : 'user_id = $1'),
   enrolments: () => 'user_programme_id = any($1::uuid[])',
   sessions: () => 'workout_session_id = any($1::uuid[])',
+  // D122: the conversation stays for the other member, without the deleted one.
+  conversations: () => '$1 in (initiator_id, recipient_id)',
+  sender: () => 'sender_id = $1',
+  blocker: () => 'blocker_id = $1',
+  reporter: () => 'reporter_id = $1',
 };
 
 /** The user's rows in every user table, counted as the database owner (no RLS), with their auth user. */
@@ -210,7 +284,7 @@ async function rowsOf(userId: string, owned: { enrolments: string[]; sessions: s
     const counts: Record<string, number> = {};
     for (const table of EXPORT_TABLES) {
       const by = OWNED_BY[table];
-      const param = by === 'user' ? userId : owned[by];
+      const param = by === 'enrolments' || by === 'sessions' ? owned[by] : userId;
       const { rows } = await db.query<{ n: number }>(
         `select count(*)::int as n from public.${table} where ${WHERE[by](table)}`,
         [param],

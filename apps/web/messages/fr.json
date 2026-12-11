@@ -257,7 +257,9 @@
     "train": "Entraînement",
     "progress": "Progrès",
     "library": "Bibliothèque",
-    "profile": "Profil"
+    "profile": "Profil",
+    "community": "Communauté",
+    "profileButton": "Votre profil"
   },
   "Start": {
     "title": "Commencer ton programme",
@@ -1431,5 +1433,198 @@
     "title": "Données de santé",
     "body": "Ton poids et tes réponses au bilan de la semaine sont des données de santé. GetFit ne les enregistre qu’avec ton accord explicite ; sans lui, tout le reste fonctionne. <privacy>En savoir plus</privacy>",
     "label": "J’accepte que GetFit enregistre mon poids et mes réponses au bilan de la semaine, qui sont des données de santé, pour suivre mes progrès et adapter mes recommandations. Je peux retirer cet accord à tout moment dans mon Profil."
+  },
+  "Community": {
+    "title": "Communauté",
+    "loading": "Chargement de la Communauté…",
+    "online": "La Communauté a besoin d’une connexion.",
+    "error": {
+      "title": "La Communauté n’a pas pu se charger",
+      "body": "Un problème est survenu. Vérifiez votre connexion et réessayez.",
+      "retry": "Réessayer"
+    },
+    "tabs": {
+      "label": "Sections de la Communauté",
+      "friends": "Amis",
+      "messages": "Messages",
+      "unread": "{count, plural, one {# non lu} other {# non lus}}",
+      "settings": "Réglages de la Communauté"
+    },
+    "underMin": {
+      "title": "La Communauté est ouverte dès 15 ans",
+      "body": "La Communauté de GetFit ouvre l’année de vos 15 ans. Votre entraînement ne change pas en attendant."
+    },
+    "join": {
+      "title": "Rejoindre la Communauté",
+      "intro": "Trouvez d’autres membres, dites bonjour et discutez en tête-à-tête.",
+      "noticeTitle": "Ce que les autres membres verront",
+      "noticeBody": "Votre nom affiché, votre ville et votre présentation si vous les ajoutez, et vos badges comme Coach. Jamais votre e-mail, votre âge, votre poids ni vos données d’entraînement ou de santé.",
+      "minorNote": "Comme vous avez moins de 18 ans, vous n’apparaissez pas dans la liste des membres, sauf si vous choisissez de vous montrer, et alors seuls les autres membres de moins de 18 ans vous voient. Un adulte ne peut pas vous écrire en premier, et les liens ne peuvent pas être envoyés dans vos discussions.",
+      "submit": "Rejoindre la Communauté",
+      "submitting": "Inscription…"
+    },
+    "profile": {
+      "displayName": "Nom affiché",
+      "displayNameHint": "Visible par les autres membres. De 2 à 40 caractères.",
+      "city": "Ville (facultatif)",
+      "cityHint": "Saisie par vous, jamais déduite de votre position.",
+      "bio": "Présentation (facultatif)",
+      "bioCount": "{count, number} / {max, number}",
+      "birthYear": "Année de naissance",
+      "birthYearHint": "Demandée une seule fois pour appliquer les règles de sécurité des moins de 18 ans. Jamais montrée, et non modifiable ensuite.",
+      "listed": "M’afficher dans la liste des membres",
+      "listedHintAdult": "Les membres peuvent vous trouver et vous dire bonjour. Vous pouvez vous masquer à tout moment.",
+      "listedHintMinor": "Seuls les autres membres de moins de 18 ans vous verraient.",
+      "accepts": "Autoriser les membres à m’écrire",
+      "acceptsHint": "Désactivé, personne ne peut vous dire bonjour. Vos discussions en cours continuent.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saved": "Votre profil Communauté est enregistré.",
+      "errors": {
+        "displayNameTooShort": "Utilisez au moins 2 caractères.",
+        "displayNameTooLong": "Utilisez 40 caractères au maximum.",
+        "cityTooLong": "Utilisez 60 caractères au maximum.",
+        "bioTooLong": "Utilisez 280 caractères au maximum.",
+        "birthYearRequired": "Indiquez votre année de naissance.",
+        "birthYearInvalid": "Indiquez une année comme 1995.",
+        "tooYoung": "La Communauté est ouverte dès 15 ans.",
+        "failed": "L’enregistrement a échoué. Réessayez dans un instant.",
+        "offline": "Vous êtes hors ligne. La Communauté a besoin d’une connexion."
+      }
+    },
+    "directory": {
+      "heading": "Membres",
+      "search": "Rechercher par nom",
+      "searchButton": "Rechercher",
+      "filterLabel": "Afficher",
+      "everyone": "Tout le monde",
+      "coaches": "Coachs",
+      "emptyTitle": "Aucun membre à afficher pour l’instant",
+      "emptyBody": "Les membres qui choisissent d’apparaître sont listés ici. Revenez bientôt, ou répondez quand quelqu’un vous écrit.",
+      "noMatchTitle": "Aucun membre ne correspond",
+      "noMatchBody": "Essayez un autre nom, ou affichez tout le monde.",
+      "noCoachesTitle": "Pas encore de coachs",
+      "noCoachesBody": "Un membre devient coach après la vérification de ses qualifications par l’équipe GetFit."
+    },
+    "badges": {
+      "coach": "Coach",
+      "gym_owner": "Gérant de salle",
+      "seller": "Vendeur"
+    },
+    "member": {
+      "back": "Retour aux amis",
+      "notFound": "Ce membre n’est pas disponible.",
+      "sayHi": "Dire bonjour",
+      "sayHiLabel": "Votre premier message",
+      "sayHiDefault": "Bonjour !",
+      "sayHiHint": "{name} choisit de répondre ou non. D’ici là, vous pouvez envoyer jusqu’à 3 messages.",
+      "sending": "Envoi…",
+      "openChat": "Ouvrir la discussion",
+      "waitUntil": "Les nouveaux comptes peuvent dire bonjour après 24 heures, à partir du {time}.",
+      "notAccepting": "{name} n’accepte pas de nouvelles discussions.",
+      "youBlocked": "Vous avez bloqué {name}. Aucun de vous deux ne peut voir l’autre ni lui écrire.",
+      "errors": {
+        "unavailable": "Ce membre n’accepte pas de messages.",
+        "minor_protected": "Ce membre ne peut pas recevoir de premier message.",
+        "account_too_new": "Les nouveaux comptes peuvent dire bonjour après 24 heures.",
+        "exists": "Vous avez déjà une discussion avec ce membre.",
+        "link_with_minor": "Les liens et adresses e-mail ne peuvent pas être envoyés dans cette discussion.",
+        "rate_limited": "Vous avez dit bonjour souvent aujourd’hui. Réessayez demain.",
+        "messageRequired": "Écrivez un message.",
+        "messageTooLong": "Utilisez 2 000 caractères au maximum.",
+        "failed": "L’envoi a échoué. Réessayez dans un instant.",
+        "offline": "Vous êtes hors ligne. La Communauté a besoin d’une connexion."
+      }
+    },
+    "block": {
+      "block": "Bloquer",
+      "unblock": "Débloquer",
+      "confirmTitle": "Bloquer {name} ?",
+      "confirmBody": "Vous ne vous verrez plus dans la liste des membres, et aucun de vous deux ne pourra écrire à l’autre. Cette personne n’est pas prévenue.",
+      "confirm": "Bloquer",
+      "cancel": "Annuler",
+      "failed": "Cela n’a pas fonctionné. Réessayez dans un instant."
+    },
+    "report": {
+      "open": "Signaler",
+      "title": "Signaler {name}",
+      "messageTitle": "Signaler ce message",
+      "reason": "Quel est le problème ?",
+      "reasons": {
+        "spam": "Spam ou publicité",
+        "harassment": "Harcèlement ou intimidation",
+        "inappropriate": "Contenu inapproprié",
+        "minor_safety": "La sécurité d’une personne de moins de 18 ans",
+        "scam": "Arnaque ou faux profil",
+        "other": "Autre chose"
+      },
+      "note": "Détails (facultatif)",
+      "submit": "Envoyer le signalement",
+      "sending": "Envoi…",
+      "cancel": "Annuler",
+      "sent": "Merci. L’équipe GetFit examine chaque signalement sous 24 heures.",
+      "errors": {
+        "reasonRequired": "Choisissez un motif.",
+        "noteTooLong": "Utilisez 1 000 caractères au maximum.",
+        "failed": "L’envoi a échoué. Réessayez dans un instant.",
+        "rate_limited": "Vous avez envoyé plusieurs signalements. Réessayez plus tard.",
+        "offline": "Vous êtes hors ligne. La Communauté a besoin d’une connexion."
+      }
+    },
+    "messages": {
+      "heading": "Messages",
+      "emptyTitle": "Pas encore de messages",
+      "emptyBody": "Dites bonjour à un membre depuis Amis, et vos discussions apparaîtront ici.",
+      "findMembers": "Trouver des membres",
+      "deletedMember": "Membre supprimé",
+      "request": "Nouvelle discussion",
+      "awaitingReply": "En attente de réponse",
+      "unread": "Non lu",
+      "you": "Vous : {text}",
+      "noMessages": "Aucun message",
+      "chatWith": "Discussion avec {name}"
+    },
+    "chat": {
+      "back": "Retour aux messages",
+      "safeguarded": "Cette discussion a des règles de sécurité renforcées",
+      "safeguardedBody": "Comme un membre de moins de 18 ans y participe, les liens et adresses e-mail ne peuvent pas être envoyés et les confirmations de lecture sont désactivées.",
+      "requestTitle": "{name} vous a dit bonjour",
+      "requestBody": "Répondez si vous voulez discuter, ou laissez simplement. Vous pouvez bloquer ou signaler à tout moment.",
+      "seen": "Vu",
+      "you": "Vous",
+      "message": "Message",
+      "send": "Envoyer",
+      "sending": "Envoi…",
+      "waitingForReply": "Vous avez envoyé 3 messages. Vous pourrez écrire de nouveau quand {name} aura répondu.",
+      "gone": "Ce membre a supprimé son compte. Vous ne pouvez pas répondre.",
+      "blocked": "Vous avez bloqué ce membre. Débloquez-le pour écrire de nouveau.",
+      "unavailable": "Ce membre n’accepte pas de messages.",
+      "delete": "Supprimer la discussion",
+      "deleteTitle": "Supprimer cette discussion ?",
+      "deleteBody": "Elle quitte vos messages et vous ne reverrez pas ses messages. Si {name} écrit de nouveau, la discussion revient avec les nouveaux messages seulement. Son côté ne change pas.",
+      "deleteConfirm": "Supprimer",
+      "cancel": "Annuler",
+      "reportMessage": "Signaler le message",
+      "listLabel": "Messages avec {name}",
+      "errors": {
+        "awaiting_reply": "Vous pourrez écrire de nouveau après sa réponse.",
+        "link_with_minor": "Les liens et adresses e-mail ne peuvent pas être envoyés dans cette discussion.",
+        "unavailable": "Ce membre n’accepte pas de messages.",
+        "not_found": "Cette discussion n’est pas disponible.",
+        "rate_limited": "Vous envoyez des messages très vite. Patientez un instant.",
+        "messageRequired": "Écrivez un message.",
+        "messageTooLong": "Utilisez 2 000 caractères au maximum.",
+        "failed": "L’envoi a échoué. Réessayez dans un instant.",
+        "offline": "Vous êtes hors ligne. Votre message n’a pas été envoyé."
+      }
+    },
+    "settings": {
+      "title": "Réglages de la Communauté",
+      "back": "Retour à la Communauté",
+      "profile": "Votre profil Communauté",
+      "blocked": "Membres bloqués",
+      "noBlocked": "Vous n’avez bloqué personne.",
+      "hiddenMember": "Un membre que vous ne voyez plus"
+    }
   }
 }

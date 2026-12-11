@@ -257,7 +257,9 @@
     "train": "Train",
     "progress": "Progress",
     "library": "Library",
-    "profile": "Profile"
+    "profile": "Profile",
+    "community": "Community",
+    "profileButton": "Your profile"
   },
   "Start": {
     "title": "Start your programme",
@@ -1431,5 +1433,198 @@
     "title": "Health data",
     "body": "Your weight and your weekly check-in answers are health data. GetFit stores them only with your explicit consent; without it, everything else works. <privacy>Learn more</privacy>",
     "label": "I agree that GetFit stores my weight and my weekly check-in answers, which are health data, to track my progress and adapt my recommendations. I can withdraw this at any time in my Profile."
+  },
+  "Community": {
+    "title": "Community",
+    "loading": "Loading Community…",
+    "online": "Community needs a connection.",
+    "error": {
+      "title": "Community couldn’t load",
+      "body": "Something went wrong. Check your connection and try again.",
+      "retry": "Try again"
+    },
+    "tabs": {
+      "label": "Community sections",
+      "friends": "Friends",
+      "messages": "Messages",
+      "unread": "{count, plural, one {# unread} other {# unread}}",
+      "settings": "Community settings"
+    },
+    "underMin": {
+      "title": "Community is for members aged 15 and over",
+      "body": "GetFit’s Community opens in the year you turn 15. Your training stays the same in the meantime."
+    },
+    "join": {
+      "title": "Join the Community",
+      "intro": "Find other members, say hi and chat one to one.",
+      "noticeTitle": "What other members will see",
+      "noticeBody": "Your display name, your city and bio if you add them, and any badge such as Coach. Never your email, age, weight, training or health data.",
+      "minorNote": "Because you are under 18, you are hidden from the member list unless you choose to show yourself, and then only other members under 18 see you. Adults can’t message you first, and links can’t be sent in your chats.",
+      "submit": "Join the Community",
+      "submitting": "Joining…"
+    },
+    "profile": {
+      "displayName": "Display name",
+      "displayNameHint": "Shown to other members. 2 to 40 characters.",
+      "city": "City (optional)",
+      "cityHint": "Typed by you, never taken from your location.",
+      "bio": "About you (optional)",
+      "bioCount": "{count, number} / {max, number}",
+      "birthYear": "Birth year",
+      "birthYearHint": "Asked once to apply the safety rules for members under 18. Never shown to anyone, and can’t be changed later.",
+      "listed": "Show me in the member list",
+      "listedHintAdult": "Members can find you and say hi. You can hide at any time.",
+      "listedHintMinor": "Only other members under 18 would see you.",
+      "accepts": "Let members start a chat with me",
+      "acceptsHint": "When off, nobody can say hi to you. Chats you already have go on.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Your Community profile was saved.",
+      "errors": {
+        "displayNameTooShort": "Use at least 2 characters.",
+        "displayNameTooLong": "Use 40 characters at most.",
+        "cityTooLong": "Use 60 characters at most.",
+        "bioTooLong": "Use 280 characters at most.",
+        "birthYearRequired": "Enter your birth year.",
+        "birthYearInvalid": "Enter a year such as 1995.",
+        "tooYoung": "Community is for members aged 15 and over.",
+        "failed": "That didn’t save. Try again in a moment.",
+        "offline": "You’re offline. Community needs a connection."
+      }
+    },
+    "directory": {
+      "heading": "Members",
+      "search": "Search by name",
+      "searchButton": "Search",
+      "filterLabel": "Show",
+      "everyone": "Everyone",
+      "coaches": "Coaches",
+      "emptyTitle": "No members to show yet",
+      "emptyBody": "Members who choose to be listed appear here. Check back soon, or say hi when someone writes to you.",
+      "noMatchTitle": "No member matches",
+      "noMatchBody": "Try another name, or show everyone.",
+      "noCoachesTitle": "No coaches yet",
+      "noCoachesBody": "Members become coaches after the GetFit team checks their qualifications."
+    },
+    "badges": {
+      "coach": "Coach",
+      "gym_owner": "Gym owner",
+      "seller": "Seller"
+    },
+    "member": {
+      "back": "Back to Friends",
+      "notFound": "This member isn’t available.",
+      "sayHi": "Say hi",
+      "sayHiLabel": "Your first message",
+      "sayHiDefault": "Hi!",
+      "sayHiHint": "{name} decides whether to reply. Until then you can send up to 3 messages.",
+      "sending": "Sending…",
+      "openChat": "Open the chat",
+      "waitUntil": "New accounts can say hi after 24 hours, from {time}.",
+      "notAccepting": "{name} isn’t taking new chats.",
+      "youBlocked": "You blocked {name}. Neither of you can see or message the other.",
+      "errors": {
+        "unavailable": "This member isn’t taking messages.",
+        "minor_protected": "This member can’t be messaged first.",
+        "account_too_new": "New accounts can say hi after 24 hours.",
+        "exists": "You already have a chat with this member.",
+        "link_with_minor": "Links and email addresses can’t be sent in this chat.",
+        "rate_limited": "You’ve said hi a lot today. Try again tomorrow.",
+        "messageRequired": "Write a message.",
+        "messageTooLong": "Use 2,000 characters at most.",
+        "failed": "That didn’t send. Try again in a moment.",
+        "offline": "You’re offline. Community needs a connection."
+      }
+    },
+    "block": {
+      "block": "Block",
+      "unblock": "Unblock",
+      "confirmTitle": "Block {name}?",
+      "confirmBody": "You won’t see each other in the member list, and neither of you can send messages. They aren’t told.",
+      "confirm": "Block",
+      "cancel": "Cancel",
+      "failed": "That didn’t work. Try again in a moment."
+    },
+    "report": {
+      "open": "Report",
+      "title": "Report {name}",
+      "messageTitle": "Report this message",
+      "reason": "What’s wrong?",
+      "reasons": {
+        "spam": "Spam or advertising",
+        "harassment": "Harassment or bullying",
+        "inappropriate": "Inappropriate content",
+        "minor_safety": "The safety of someone under 18",
+        "scam": "Scam or fake profile",
+        "other": "Something else"
+      },
+      "note": "Details (optional)",
+      "submit": "Send report",
+      "sending": "Sending…",
+      "cancel": "Cancel",
+      "sent": "Thanks. The GetFit team reviews every report within 24 hours.",
+      "errors": {
+        "reasonRequired": "Choose a reason.",
+        "noteTooLong": "Use 1,000 characters at most.",
+        "failed": "That didn’t send. Try again in a moment.",
+        "rate_limited": "You’ve sent several reports. Try again later.",
+        "offline": "You’re offline. Community needs a connection."
+      }
+    },
+    "messages": {
+      "heading": "Messages",
+      "emptyTitle": "No messages yet",
+      "emptyBody": "Say hi to a member from Friends, and your chats appear here.",
+      "findMembers": "Find members",
+      "deletedMember": "Deleted member",
+      "request": "New chat",
+      "awaitingReply": "Waiting for a reply",
+      "unread": "Unread",
+      "you": "You: {text}",
+      "noMessages": "No messages",
+      "chatWith": "Chat with {name}"
+    },
+    "chat": {
+      "back": "Back to Messages",
+      "safeguarded": "This chat has extra safety rules",
+      "safeguardedBody": "Because a member under 18 is in it, links and email addresses can’t be sent and read receipts are off.",
+      "requestTitle": "{name} said hi",
+      "requestBody": "Reply if you’d like to chat, or just leave it. You can block or report at any time.",
+      "seen": "Seen",
+      "you": "You",
+      "message": "Message",
+      "send": "Send",
+      "sending": "Sending…",
+      "waitingForReply": "You’ve sent 3 messages. You can write again once {name} replies.",
+      "gone": "This member deleted their account. You can’t reply.",
+      "blocked": "You blocked this member. Unblock them to write again.",
+      "unavailable": "This member isn’t taking messages.",
+      "delete": "Delete chat",
+      "deleteTitle": "Delete this chat?",
+      "deleteBody": "It leaves your Messages and you won’t see its messages again. If {name} writes again, the chat comes back with only the new messages. Their side doesn’t change.",
+      "deleteConfirm": "Delete",
+      "cancel": "Cancel",
+      "reportMessage": "Report message",
+      "listLabel": "Messages with {name}",
+      "errors": {
+        "awaiting_reply": "You can write again once they reply.",
+        "link_with_minor": "Links and email addresses can’t be sent in this chat.",
+        "unavailable": "This member isn’t taking messages.",
+        "not_found": "This chat isn’t available.",
+        "rate_limited": "You’re sending messages quickly. Wait a moment.",
+        "messageRequired": "Write a message.",
+        "messageTooLong": "Use 2,000 characters at most.",
+        "failed": "That didn’t send. Try again in a moment.",
+        "offline": "You’re offline. Your message wasn’t sent."
+      }
+    },
+    "settings": {
+      "title": "Community settings",
+      "back": "Back to Community",
+      "profile": "Your Community profile",
+      "blocked": "Blocked members",
+      "noBlocked": "You haven’t blocked anyone.",
+      "hiddenMember": "A member you can no longer see"
+    }
   }
 }

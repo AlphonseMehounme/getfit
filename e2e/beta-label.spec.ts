@@ -4,7 +4,7 @@ import fr from '../apps/web/messages/fr.json' with { type: 'json' };
 import { startOnMonday } from './support/workout-flow';
 
 // P4-18 · D100: the beta shows a small "Beta" label (GETFIT_RELEASE unset means beta, D81): on the landing page, in
-// the desktop sidebar, and on Today's header on mobile. axe covers these pages in accessibility.spec.ts.
+// the desktop sidebar, and in the mobile header on every signed-in page (D111). axe covers these pages in accessibility.spec.ts.
 
 test('the landing page carries the label, in the UI language', async ({ page }) => {
   await page.goto('/');
@@ -21,7 +21,7 @@ test.describe('in French', () => {
   });
 });
 
-test('signed in, the label is shown once: the sidebar on desktop, Today’s header on mobile', async ({
+test('signed in, the label is shown once: the sidebar on desktop, the header on mobile', async ({
   page,
 }, testInfo) => {
   await startOnMonday(page);

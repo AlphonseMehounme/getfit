@@ -22,6 +22,9 @@ describe('RATE_LIMITS (D86)', () => {
       sync: { max: 120, windowS: 60 },
       export: { max: 3, windowS: 3600 },
       feedback: { max: 10, windowS: 3600 },
+      communityHi: { max: 20, windowS: 86400 },
+      communityMessage: { max: 30, windowS: 60 },
+      communityReport: { max: 10, windowS: 3600 },
     });
   });
 });

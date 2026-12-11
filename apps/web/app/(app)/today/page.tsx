@@ -12,7 +12,6 @@ import { StoreRunKit } from '@/components/today/store-run-kit';
 import { StoreStartKits } from '@/components/today/store-start-kits';
 import { ThisWeek } from '@/components/today/this-week';
 import { TodayHeader } from '@/components/today/today-header';
-import { currentRelease } from '@/server/config/release';
 import { SessionCard } from '@/components/today/session-card';
 import { startSessionAction } from '../train/actions';
 import { Card, CardHeader } from '@/components/ui/card';
@@ -94,7 +93,7 @@ export default async function TodayPage() {
   return (
     <SyncProvider userId={startKits.userId}>
       <div className="flex flex-col gap-8">
-        <TodayHeader view={view} release={currentRelease()} />
+        <TodayHeader view={view} />
         {/* Kept on the device for an offline start; offered here when this copy is from an earlier day. */}
         <StoreStartKits kits={startKits.kits} />
         {/* P4-06b: kept on the device to log a run offline, from the device run page. */}

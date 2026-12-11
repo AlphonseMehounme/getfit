@@ -376,7 +376,7 @@ describe('policy definitions', () => {
     }
   });
 
-  it('the isolation suites cover every user table (13 in Phase 1, 15 after P4-04, 16 after P4-13)', async () => {
+  it('the isolation suites cover every user table (13 in Phase 1, 15 after P4-04, 16 after P4-13, 23 with Community)', async () => {
     const db = await connectDb();
     try {
       // A user table is any public table whose policies are not the content tables' `using (true)`.
@@ -385,12 +385,20 @@ describe('policy definitions', () => {
           where schemaname = 'public' and coalesce(qual, '') <> 'true' order by tablename`,
       );
       expect(rows.map((r) => r.tablename)).toEqual([
+        // Community phase 1: shared reads, tested in community-friends.test.ts (badges are read by all, like content).
+        'blocks',
         'body_measurements',
+        'community_ages',
+        'community_members',
+        'conversation_members',
+        'conversations',
         // P4-13: its isolation is tested in feedback-service.test.ts.
         'feedback',
         'fitness_tests',
+        'messages',
         'prescription_overrides',
         'profiles',
+        'reports',
         'running_sessions',
         'schedule_overrides',
         // P4-04: their isolation is tested in sync-service.test.ts.
