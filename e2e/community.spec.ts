@@ -47,7 +47,7 @@ async function newMember(browser: Browser, displayName: string) {
   // D113: an adult is listed by default.
   await expect(page.getByLabel(c.profile.listed)).toBeChecked();
   await page.getByRole('button', { name: c.join.submit }).click();
-  await expect(page.getByRole('heading', { name: c.directory.heading })).toBeVisible();
+  await expect(page.getByRole('heading', { name: c.directory.heading, exact: true })).toBeVisible();
   return { page, email, close: () => context.close() };
 }
 
