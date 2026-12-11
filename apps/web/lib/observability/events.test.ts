@@ -27,10 +27,15 @@ const VALID: AnalyticsEvent[] = [
   { name: 'progress_viewed', properties: { range: '8w' } },
   { name: 'session_rescheduled', properties: { programme_day_id: ID, action: 'moved' } },
   { name: 'sync_conflict', properties: { record_type: 'workout_set', record_id: ID } },
+  // Community phase 1 (D111–D122).
+  { name: 'community_joined', properties: { listed: true } },
+  { name: 'hi_sent', properties: { conversation_id: ID } },
+  { name: 'chat_accepted', properties: { conversation_id: ID } },
+  { name: 'community_report_filed', properties: { report_id: ID, reason: 'spam' } },
 ];
 
 describe('analytics events', () => {
-  it('PRD §12: covers the 11 product events (D109: no workout_abandoned)', () => {
+  it('PRD §12: covers the 11 product events (D109: no workout_abandoned) and the 4 Community events (D111–D122)', () => {
     expect(Object.keys(EVENT_SCHEMAS).sort()).toEqual(VALID.map((e) => e.name).sort());
   });
 

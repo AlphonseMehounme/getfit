@@ -55,6 +55,7 @@ tests). `e2e/security-headers.spec.ts` checks them on a page, an API route, the 
 | Content tables: read for signed-in users, no writes | ✅ `content-access.test.ts` |
 | `rate_limits`: no policies, reached only through `hit_rate_limit` | ✅ |
 | Security-definer functions set `search_path = ''`, and each is callable only by whom it must be | ✅ reviewed: `owns_user_programme` and `owns_workout_session` (RLS helpers, signed-in users only); `handle_new_user` (trigger only); `purge_expired` (no API role, D94); `hit_rate_limit` (anon and signed-in, by design: sign-up and login are limited before anyone is signed in, and its keys are HMACs, so a caller can't target a real key). `withdraw_health_consent` is security invoker. |
+| Community (D111–D122, 11 Dec 2026): 8 new user tables with RLS and isolation tests (`tests/db/community-friends.test.ts`, listed in `activity.test.ts`). Helpers live in a `private` schema the API doesn't expose, so nobody can ask the age or blocks of another member. Chats are written only through `start_conversation` and `send_message` (security definer, signed-in users only), which check every rule again; `join_community` and `latest_messages` are security invoker. The birth year is in its own owner-only, insert-only table. | ✅ |
 
 ## 5. Input validation and the server's surface
 

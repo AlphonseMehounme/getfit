@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { SidebarBrand } from '@/components/layout/beta-badge';
 import { MainNav } from '@/components/layout/main-nav';
+import { MobileHeader } from '@/components/layout/mobile-header';
 import { redirectToLogin } from '@/lib/auth/redirect-to-login';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { currentRelease } from '@/server/config/release';
@@ -13,6 +14,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="md:flex md:min-h-dvh">
+      {/* D111: Profile's button on mobile. */}
+      <MobileHeader release={currentRelease()} />
       <MainNav brand={<SidebarBrand release={currentRelease()} />} />
       <main className="mx-auto w-full max-w-2xl px-4 pt-8 pb-28 md:pb-8">{children}</main>
     </div>

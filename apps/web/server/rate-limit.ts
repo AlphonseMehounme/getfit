@@ -18,10 +18,23 @@ export const RATE_LIMITS = {
   export: { max: 3, windowS: 3600 },
   /** Beta feedback (P4-13, D108): per user. */
   feedback: { max: 10, windowS: 3600 },
+  /** D115: "Say hi", 20 a day per member. */
+  communityHi: { max: 20, windowS: 86400 },
+  /** D115: chat messages, per member. */
+  communityMessage: { max: 30, windowS: 60 },
+  /** D118: reports, per member. */
+  communityReport: { max: 10, windowS: 3600 },
 } as const satisfies Record<string, RateLimit>;
 
 export type RateLimitScope =
-  'auth-ip' | 'auth-email' | 'sync-user' | 'export-user' | 'feedback-user';
+  | 'auth-ip'
+  | 'auth-email'
+  | 'sync-user'
+  | 'export-user'
+  | 'feedback-user'
+  | 'community-hi'
+  | 'community-message'
+  | 'community-report';
 
 export const TEST_IP_HEADER = 'x-getfit-test-ip';
 

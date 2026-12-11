@@ -30,7 +30,7 @@ export async function handleExportRequest(
   const profile = await findProfileSettings(client, user.id);
   if (!profile) throw new Error('profile missing for signed-in user');
   const now = clock.now();
-  const tables = await readUserData(client, pageSize);
+  const tables = await readUserData(client, user.id, pageSize);
   return {
     status: 200,
     filename: exportFilename(localDateAt(now, profile.timezone)),

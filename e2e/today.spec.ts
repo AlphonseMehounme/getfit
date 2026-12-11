@@ -22,7 +22,7 @@ test.use({ locale: 'en-US', timezoneId: 'Europe/Paris' });
 
 test('start on Monday, then Monday shows Strength A and Tuesday the recovery guidance', async ({
   page,
-}) => {
+}, testInfo) => {
   await setNow(page, WEDNESDAY);
   await signUpAndConfirm(page, newEmail(), newPassword());
   await expect(page.getByRole('heading', { level: 1, name: en.Start.title })).toBeVisible();
@@ -53,7 +53,13 @@ test('start on Monday, then Monday shows Strength A and Tuesday the recovery gui
     'aria-current',
     'page',
   );
-  await expect(page.getByRole('link', { name: en.Nav.profile })).toBeVisible();
+  // D111: Community is in the bar; Profile is in the sidebar on desktop, the header's avatar on mobile.
+  await expect(page.getByRole('link', { name: en.Nav.community })).toBeVisible();
+  await expect(
+    page.getByRole('link', {
+      name: testInfo.project.name === 'desktop' ? en.Nav.profile : en.Nav.profileButton,
+    }),
+  ).toBeVisible();
   await expectNoAxeViolations(page);
 
   await setNow(page, TUESDAY);

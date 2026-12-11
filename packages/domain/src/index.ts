@@ -58,3 +58,8 @@ export * from './review/insights';
 export * from './review/progression';
 export * from './review/recommendation';
 export * from './sync/conflict';
+export * from './community/age';
+export * from './community/links';
+export * from './community/directory';
+export * from './community/contact';
+export * from './community/conversation';

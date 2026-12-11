@@ -33,6 +33,8 @@ export default defineConfig({
         'packages/domain/src/progress/**/*.ts',
         'packages/domain/src/review/**/*.ts',
         'packages/domain/src/sync/**/*.ts',
+        // Community phase 1: the Friends rules (D112–D119).
+        'packages/domain/src/community/**/*.ts',
         'content/schema/**/*.ts',
         // P4-17: the performance budget (D96).
         'perf/budget.ts',
@@ -106,6 +108,8 @@ export default defineConfig({
         // P2-14: exercise library.
         'apps/web/components/library/**/*.tsx',
         'apps/web/lib/library/**/*.ts',
+        // Community phase 1: the Friends screens (D111–D121).
+        'apps/web/components/community/**/*.{ts,tsx}',
       ],
       // generate.ts is the thin CLI around the tested builder (ADR 0005).
       exclude: ['**/*.test.{ts,tsx}', 'supabase/seed/generate.ts'],

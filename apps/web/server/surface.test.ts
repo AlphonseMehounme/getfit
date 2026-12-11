@@ -10,6 +10,8 @@ const WEB = join(__dirname, '..');
 
 /** Reviewed: each calls a service that validates its input (or, for the routes noted, takes none). */
 const SERVER_ACTIONS = [
+  // D111–D122: every action goes through the community service, which validates with Zod and rate-limits.
+  'app/(app)/community/actions.ts',
   'app/(app)/profile/actions.ts',
   'app/(app)/programme/actions.ts',
   'app/(app)/progress/actions.ts',

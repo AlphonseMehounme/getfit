@@ -16,6 +16,12 @@ export const TRAIN_PATH = '/train';
 export const PROGRESS_PATH = '/progress';
 /** PRD §6.7: the exercise library, `/library/<slug>` for one exercise. */
 export const LIBRARY_PATH = '/library';
+/** D111: Community (Friends in phase 1): `/community`, `/community/members/<id>`, `/community/messages[/<id>]`, `/community/settings`. */
+export const COMMUNITY_PATH = '/community';
+export const COMMUNITY_MESSAGES_PATH = '/community/messages';
+export const COMMUNITY_SETTINGS_PATH = '/community/settings';
+export const communityMemberPath = (id: string) => `/community/members/${id}`;
+export const conversationPath = (id: string) => `/community/messages/${id}`;
 export const LOGIN_PATH = '/login';
 export const SIGN_UP_PATH = '/sign-up';
 export const CONFIRM_PATH = '/auth/confirm';
