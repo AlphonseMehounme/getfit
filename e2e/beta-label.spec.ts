@@ -8,8 +8,7 @@ import { startOnMonday } from './support/workout-flow';
 
 test('the landing page carries the label, in the UI language', async ({ page }) => {
   await page.goto('/');
-  const title = page.getByRole('heading', { level: 1, name: en.Landing.title });
-  await expect(title.locator('..').getByText(en.Release.beta, { exact: true })).toBeVisible();
+  await expect(page.getByRole('banner').getByText(en.Release.beta, { exact: true })).toBeVisible();
 });
 
 test.describe('in French', () => {

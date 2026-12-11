@@ -5,12 +5,153 @@
   },
   "Landing": {
     "title": "GetFit",
-    "tagline": "Strength training and running, together in one structured programme.",
-    "subtitle": "Every day, know what to do, why it matters and when to recover.",
+    "home": "GetFit, home",
+    "navLabel": "Account",
     "login": "Log in",
     "signUp": "Create an account",
     "deletedTitle": "Account deleted",
-    "deleted": "Your account and all its data have been deleted."
+    "deleted": "Your account and all its data have been deleted.",
+    "hero": {
+      "eyebrow": "Strength and running, one plan",
+      "title": "Know what to train today, and when to rest.",
+      "body": "GetFit brings strength training and running together in one structured 8-week programme. Every day, you see your session, why it is in the plan and how your week is going.",
+      "points": {
+        "beta": "Open beta",
+        "languages": "French and English",
+        "offline": "Works offline on your phone"
+      }
+    },
+    "preview": {
+      "label": "Preview of week 1 of the programme",
+      "week": "Week {week} of {total} · {label}",
+      "featured": "Monday's session",
+      "duration": "About {minutes} min",
+      "caption": "The programme's real targets. Your own sets and runs appear once you log them.",
+      "days": {
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat",
+        "7": "Sun"
+      }
+    },
+    "how": {
+      "title": "How it works",
+      "steps": {
+        "profile": {
+          "title": "Tell GetFit about you",
+          "body": "A few short questions on your goals, experience and equipment, plus your starting numbers if you like. Only the first step is required."
+        },
+        "train": {
+          "title": "Follow today's session",
+          "body": "Open the app to see today's session and its targets. Log each set with one tap; the rest timer starts on its own."
+        },
+        "review": {
+          "title": "Review your week",
+          "body": "On Sunday evening, a short check-in on fatigue, soreness and sleep gives you one clear recommendation for the week ahead."
+        }
+      }
+    },
+    "features": {
+      "title": "Everything a training week needs",
+      "intro": "Built for one hand, sweaty fingers and quick glances between sets.",
+      "items": {
+        "workouts": {
+          "title": "Guided workouts",
+          "body": "One exercise per screen with cues and targets, a rest timer, pause, substitutes and timed holds. Stop halfway and nothing you logged is lost."
+        },
+        "running": {
+          "title": "A running log",
+          "body": "Enter distance and time: pace and speed are calculated for you. Link a run to Sunday's long run in one tap."
+        },
+        "recovery": {
+          "title": "Recovery built in",
+          "body": "No strength on back-to-back days, no leg work in the two days before the long run, and a lighter fifth week. Moving a session follows the same rules."
+        },
+        "progress": {
+          "title": "Progress you can trust",
+          "body": "Personal records, strength and running charts, weekly volume and a consistency streak, all from what you actually logged."
+        },
+        "review": {
+          "title": "A weekly review",
+          "body": "Insights that each show their rule, and one recommendation: keep going, ease off, add recovery, or accept a small progression."
+        },
+        "offline": {
+          "title": "Works offline",
+          "body": "Install GetFit on your phone. Workouts and runs logged without signal are saved on the device and sync when you are back online."
+        }
+      }
+    },
+    "programme": {
+      "title": "The 8-week programme",
+      "level": {
+        "beginner": "Level: beginner.",
+        "intermediate": "Level: intermediate. Best if you can already do a few strict pull-ups.",
+        "advanced": "Level: advanced."
+      },
+      "weekItem": "Week {week} · {label}",
+      "deload": "Lighter week"
+    },
+    "principles": {
+      "title": "Honest by design",
+      "items": {
+        "noInvention": {
+          "title": "Nothing invented",
+          "body": "GetFit never fills gaps with made-up numbers. Without data, you see “—” and what to log to see it."
+        },
+        "youDecide": {
+          "title": "You decide",
+          "body": "Targets never go up on their own. When your week went well, GetFit suggests one small step, and you choose."
+        },
+        "notMedical": {
+          "title": "Cautious about pain",
+          "body": "Report pain and GetFit switches to reduce-or-rest guidance, and suggests seeing a professional if it persists. It never gives a diagnosis."
+        },
+        "yourData": {
+          "title": "Your data stays yours",
+          "body": "Hosted in the EU and private to your account. Export everything or delete your account at any time from Profile."
+        }
+      }
+    },
+    "faq": {
+      "title": "Questions",
+      "items": {
+        "who": {
+          "q": "Who is GetFit for?",
+          "a": "People who want to combine strength training and running in a structured way. Today's programme suits people who already train a little: it includes strict pull-ups and a long run of up to 11 km at an easy effort, with walking breaks allowed."
+        },
+        "equipment": {
+          "q": "What equipment do I need?",
+          "a": "A pull-up bar. Every other exercise uses your bodyweight, so you can train at home."
+        },
+        "offline": {
+          "q": "Does it work without a connection?",
+          "a": "For training, yes: once installed, you can open the current week and log a workout or a run offline, and they sync later. Settings and the weekly review need a connection."
+        },
+        "devices": {
+          "q": "Which devices can I use?",
+          "a": "A recent browser on a phone, tablet or computer. Add GetFit to your home screen for an app-like experience; your data follows your account on every device."
+        },
+        "language": {
+          "q": "Which languages?",
+          "a": "French and English. GetFit follows your browser's language, and you can change it in Settings."
+        },
+        "age": {
+          "q": "Is there a minimum age?",
+          "a": "Yes: GetFit is for people aged 15 and over."
+        },
+        "beta": {
+          "q": "What does “beta” mean?",
+          "a": "GetFit is open and still being improved. You can send feedback from Profile, and some exercise illustrations are still temporary."
+        }
+      }
+    },
+    "cta": {
+      "title": "Ready for week 1?",
+      "body": "Create an account, answer a few questions, then start on Monday or straight away this week."
+    }
   },
   "Auth": {
     "fields": {

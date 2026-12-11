@@ -5,12 +5,153 @@
   },
   "Landing": {
     "title": "GetFit",
-    "tagline": "Renforcement et course à pied, réunis dans un seul programme structuré.",
-    "subtitle": "Chaque jour, sache quoi faire, pourquoi, et quand récupérer.",
+    "home": "GetFit, accueil",
+    "navLabel": "Compte",
     "login": "Se connecter",
     "signUp": "Créer un compte",
     "deletedTitle": "Compte supprimé",
-    "deleted": "Ton compte et toutes ses données ont été supprimés."
+    "deleted": "Ton compte et toutes ses données ont été supprimés.",
+    "hero": {
+      "eyebrow": "Renforcement et course, un seul plan",
+      "title": "Sache quoi faire aujourd’hui, et quand récupérer.",
+      "body": "GetFit réunit renforcement et course à pied dans un programme structuré de 8 semaines. Chaque jour, tu vois ta séance, pourquoi elle est au programme et où en est ta semaine.",
+      "points": {
+        "beta": "Bêta ouverte",
+        "languages": "En français et en anglais",
+        "offline": "Fonctionne hors ligne sur ton téléphone"
+      }
+    },
+    "preview": {
+      "label": "Aperçu de la semaine 1 du programme",
+      "week": "Semaine {week} sur {total} · {label}",
+      "featured": "La séance du lundi",
+      "duration": "Environ {minutes} min",
+      "caption": "Les vraies cibles du programme. Tes séries et tes sorties apparaissent quand tu les enregistres.",
+      "days": {
+        "1": "Lun",
+        "2": "Mar",
+        "3": "Mer",
+        "4": "Jeu",
+        "5": "Ven",
+        "6": "Sam",
+        "7": "Dim"
+      }
+    },
+    "how": {
+      "title": "Comment ça marche",
+      "steps": {
+        "profile": {
+          "title": "Présente-toi",
+          "body": "Quelques questions rapides sur tes objectifs, ton expérience et ton matériel, et tes repères de départ si tu veux. Seule la première étape est obligatoire."
+        },
+        "train": {
+          "title": "Suis la séance du jour",
+          "body": "Ouvre l’app pour voir la séance du jour et ses cibles. Note chaque série d’un geste ; le minuteur de repos démarre tout seul."
+        },
+        "review": {
+          "title": "Fais le bilan de ta semaine",
+          "body": "Le dimanche soir, un court point sur ta fatigue, tes courbatures et ton sommeil te donne une recommandation claire pour la semaine suivante."
+        }
+      }
+    },
+    "features": {
+      "title": "Tout ce qu’il faut pour ta semaine d’entraînement",
+      "intro": "Pensé pour une main, des doigts moites et un coup d’œil entre deux séries.",
+      "items": {
+        "workouts": {
+          "title": "Des séances guidées",
+          "body": "Un exercice par écran avec consignes et cibles, minuteur de repos, pause, remplacements et gainages chronométrés. Arrête en cours de route : rien de ce que tu as noté n’est perdu."
+        },
+        "running": {
+          "title": "Un carnet de course",
+          "body": "Saisis la distance et le temps : l’allure et la vitesse sont calculées pour toi. Relie une sortie à la sortie longue du dimanche en un geste."
+        },
+        "recovery": {
+          "title": "La récupération intégrée",
+          "body": "Pas de renforcement deux jours de suite, pas de travail des jambes dans les deux jours avant la sortie longue, et une cinquième semaine allégée. Déplacer une séance suit les mêmes règles."
+        },
+        "progress": {
+          "title": "Des progrès fiables",
+          "body": "Records personnels, courbes de force et de course, volume par semaine et série de régularité, à partir de ce que tu as vraiment enregistré."
+        },
+        "review": {
+          "title": "Un bilan chaque semaine",
+          "body": "Des constats qui montrent chacun leur règle, et une seule recommandation : continuer, alléger, ajouter de la récupération ou accepter une petite progression."
+        },
+        "offline": {
+          "title": "Hors ligne aussi",
+          "body": "Installe GetFit sur ton téléphone. Les séances et sorties notées sans réseau sont gardées sur l’appareil et synchronisées au retour de la connexion."
+        }
+      }
+    },
+    "programme": {
+      "title": "Le programme de 8 semaines",
+      "level": {
+        "beginner": "Niveau : débutant.",
+        "intermediate": "Niveau : intermédiaire. Idéal si tu fais déjà quelques tractions strictes.",
+        "advanced": "Niveau : avancé."
+      },
+      "weekItem": "Semaine {week} · {label}",
+      "deload": "Semaine allégée"
+    },
+    "principles": {
+      "title": "Honnête par principe",
+      "items": {
+        "noInvention": {
+          "title": "Rien d’inventé",
+          "body": "GetFit ne comble jamais un vide avec des chiffres inventés. Sans donnée, tu vois « — » et ce qu’il faut noter pour la voir."
+        },
+        "youDecide": {
+          "title": "C’est toi qui décides",
+          "body": "Les cibles n’augmentent jamais toutes seules. Quand ta semaine s’est bien passée, GetFit propose un petit pas, et tu choisis."
+        },
+        "notMedical": {
+          "title": "Prudent face à la douleur",
+          "body": "Signale une douleur et GetFit passe à des conseils pour alléger ou te reposer, et suggère de consulter un professionnel si elle persiste. Il ne pose jamais de diagnostic."
+        },
+        "yourData": {
+          "title": "Tes données restent à toi",
+          "body": "Hébergées dans l’UE et privées à ton compte. Exporte tout ou supprime ton compte à tout moment depuis Profil."
+        }
+      }
+    },
+    "faq": {
+      "title": "Questions",
+      "items": {
+        "who": {
+          "q": "À qui s’adresse GetFit ?",
+          "a": "Aux personnes qui veulent associer renforcement et course à pied de façon structurée. Le programme actuel convient si tu t’entraînes déjà un peu : il comprend des tractions strictes et une sortie longue jusqu’à 11 km à effort facile, avec des pauses marchées autorisées."
+        },
+        "equipment": {
+          "q": "De quel matériel ai-je besoin ?",
+          "a": "D’une barre de traction. Tous les autres exercices se font au poids du corps, tu peux donc t’entraîner chez toi."
+        },
+        "offline": {
+          "q": "Est-ce que ça marche sans connexion ?",
+          "a": "Pour t’entraîner, oui : une fois l’app installée, tu peux ouvrir la semaine en cours et noter une séance ou une sortie hors ligne, synchronisées ensuite. Les réglages et le bilan de la semaine demandent une connexion."
+        },
+        "devices": {
+          "q": "Sur quels appareils ?",
+          "a": "Un navigateur récent sur téléphone, tablette ou ordinateur. Ajoute GetFit à ton écran d’accueil pour l’utiliser comme une app ; tes données suivent ton compte sur chaque appareil."
+        },
+        "language": {
+          "q": "Dans quelles langues ?",
+          "a": "En français et en anglais. GetFit suit la langue de ton navigateur, et tu peux la changer dans les Réglages."
+        },
+        "age": {
+          "q": "Y a-t-il un âge minimum ?",
+          "a": "Oui : GetFit s’adresse aux personnes de 15 ans et plus."
+        },
+        "beta": {
+          "q": "Que veut dire « bêta » ?",
+          "a": "GetFit est ouvert et encore en amélioration. Tu peux envoyer tes retours depuis Profil, et certaines illustrations d’exercices sont encore provisoires."
+        }
+      }
+    },
+    "cta": {
+      "title": "Prêt pour la semaine 1 ?",
+      "body": "Crée un compte, réponds à quelques questions, puis commence lundi ou dès cette semaine."
+    }
   },
   "Auth": {
     "fields": {

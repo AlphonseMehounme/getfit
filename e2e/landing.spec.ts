@@ -18,8 +18,8 @@ for (const { browserLocale, lang, messages } of cases) {
 
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await expect(page).toHaveTitle(messages.Metadata.title);
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages.Landing.title);
-      await expect(page.getByText(messages.Landing.tagline)).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages.Landing.hero.title);
+      await expect(page.getByText(messages.Landing.hero.body)).toBeVisible();
     });
   });
 }
@@ -30,4 +30,31 @@ test('has no horizontal scroll', async ({ page }) => {
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBe(0);
+});
+
+test.describe('in English', () => {
+  test.use({ locale: 'en-US' });
+
+  test('"Create an account" is on the first screen and opens sign-up', async ({ page }) => {
+    await page.goto('/');
+    const signUp = page.getByRole('main').getByRole('link', { name: en.Landing.signUp }).first();
+    await expect(signUp).toBeInViewport();
+    await signUp.click();
+    await expect(page).toHaveURL(/\/sign-up$/);
+  });
+
+  test('previews the programme’s week 1 and answers questions without JavaScript', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, locale: 'en-US' });
+    const page = await context.newPage();
+    await page.goto('/');
+    const preview = page.getByRole('figure', { name: en.Landing.preview.label });
+    await expect(preview.getByText('3 × 6')).toBeVisible();
+    const answer = page.getByText(en.Landing.faq.items.equipment.a);
+    await expect(answer).toBeHidden();
+    await page.getByText(en.Landing.faq.items.equipment.q).click();
+    await expect(answer).toBeVisible();
+    await context.close();
+  });
 });
