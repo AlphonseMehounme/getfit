@@ -162,20 +162,20 @@ These are deliberate in this release. Changing any of them is a product decision
 
 ## 4. Open at handover
 
-Each item belongs to AL. Tick it off here once it's done.
+Each item belongs to AL. Tick it off here once it's done. Status confirmed by AL on 11 Dec 2026.
 
-- [ ] **Production deploy** at `usegetfit.xyz`, following the [production runbook](runbooks/production-deployment.md),
+- [x] **Production deploy** at `usegetfit.xyz`, following the [production runbook](runbooks/production-deployment.md),
       including Brevo for auth email (D84). This closes #134.
-- [ ] **Pushing the migrations** to the hosted project (`pnpm exec supabase db push --remote`), with the
+- [x] **Pushing the migrations** to the hosted project (`pnpm exec supabase db push --remote`), with the
       [production runbook](runbooks/production-deployment.md) §5.
 - [ ] **The Sentry alert rules and the PostHog abandonment funnel** ([alerts runbook](runbooks/alerts.md), D97,
       D109).
 - [ ] **The Sentry source-map upload,** checked in the Vercel build log.
-- [ ] **The manual VoiceOver and TalkBack pass,** recorded in the [accessibility audit](runbooks/accessibility-audit.md),
+- [x] **The manual VoiceOver and TalkBack pass,** recorded in the [accessibility audit](runbooks/accessibility-audit.md),
       with no open blocker. This closes #132.
-- [ ] **The security review's dashboard checks** (hosted Auth settings and the like),
+- [x] **The security review's dashboard checks** (hosted Auth settings and the like),
       [security runbook](runbooks/security-review.md).
-- [ ] **The Phase 2 real-phone week:** a full programme week logged on a phone.
-- [ ] **The Phase 3 phone check** of Progress and a weekly review.
+- [x] **The Phase 2 real-phone week:** a full programme week logged on a phone.
+- [x] **The Phase 3 phone check** of Progress and a weekly review.
 - [ ] **The beta (P4-20, #136):** invite the users. Each finishes onboarding and starts the programme (D100), and
-      feedback arrives through the form.
+      feedback arrives through the form. *In progress: the invites are sent (11 Dec 2026).*
